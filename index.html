@@ -101,10 +101,36 @@
       repeating-conic-gradient(#e4e4e7 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px;
   }
   .hint { font-size: 12px; color: #71717a; line-height: 1.6; }
+  #homeView { max-width: 960px; margin: 0 auto; }
+  .home-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  #newBtn {
+    background: #2563eb; color: #ffffff; border-color: #2563eb;
+    padding: 12px 20px; font-weight: 700;
+  }
+  #workGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+  .work {
+    background: #ffffff; border: 1px solid #d4d4d8; border-radius: 4px;
+    padding: 8px; cursor: pointer; text-align: left;
+  }
+  .work canvas {
+    width: 100%; aspect-ratio: 1; display: block;
+    border: 1px solid #e4e4e7; image-rendering: pixelated;
+    background: repeating-conic-gradient(#e4e4e7 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px;
+  }
+  .work-name { font-size: 14px; font-weight: 700; margin-top: 8px; }
+  .work-meta { font-size: 12px; color: #71717a; margin-top: 2px; }
+  .work-del { margin-top: 8px; padding: 4px 10px; font-size: 12px; }
+  .empty { color: #71717a; font-size: 14px; }
+  [hidden] { display: none !important; }
   @media (max-width: 720px) {
-    body { padding: 8px; height: 100dvh; overflow: hidden; }
+    body { padding: 8px; }
+    body.editor { height: 100dvh; overflow: hidden; }
     header { margin-bottom: 6px; gap: 8px; flex-wrap: nowrap; }
-    h1 { font-size: 16px; }
+    h1 { font-size: 16px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     header button { padding: 6px 10px; font-size: 13px; }
     main { grid-template-columns: 1fr; gap: 6px; }
     .card { padding: 6px; }
@@ -125,18 +151,27 @@
     .panel .card:nth-child(4) > div { display: none; }
     .panel .card:nth-child(4) button { flex: 1 1 0; width: auto; padding: 9px 2px; font-size: 12px; white-space: nowrap; }
     .hint { display: none; }
+    #workGrid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .home-head { margin-bottom: 8px; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>DotSketch</h1>
-  <div class="row" id="sizeRow">
-    <button data-size="16" class="active">16×16</button>
-    <button data-size="32">32×32</button>
+  <button id="backBtn" hidden>ホーム</button>
+  <h1 id="titleText">DotSketch</h1>
+  <div class="row" id="sizeRow" hidden>
+    <button id="sizeBtn" title="大きさを指定 (S)">16×16</button>
   </div>
 </header>
-<main>
+<section id="homeView">
+  <div class="home-head">
+    <p class="hint">作品はこの端末に残ります。</p>
+    <button id="newBtn">＋ 新規作成</button>
+  </div>
+  <div id="workGrid"></div>
+</section>
+<main id="editorView" hidden>
   <div class="card">
     <div class="canvas-wrap">
       <canvas id="board" width="640" height="640"></canvas>
@@ -201,6 +236,8 @@
   let redoStack = [];
   let drawing = false;
   let lastCell = null;
+  let works = [];
+  let currentId = null;
 
   const board = document.getElementById("board");
   const ctx = board.getContext("2d");
@@ -266,23 +303,140 @@
       }
     }
   }
+  function saveWorks() {
+    try {
+      localStorage.setItem("dotsketch-works", JSON.stringify(works));
+      localStorage.setItem("dotsketch-color", color);
+    } catch (e) {}
+  }
   function saveLocal() {
-    try {
-      localStorage.setItem("dot-app", JSON.stringify({ size: size, pixels: pixels, color: color }));
-    } catch (e) {}
+    const work = works.find((w) => w.id === currentId);
+    if (work) {
+      work.size = size;
+      work.pixels = pixels.slice();
+      work.updatedAt = Date.now();
+    }
+    saveWorks();
   }
-  function loadLocal() {
+  function loadWorks() {
     try {
-      const raw = localStorage.getItem("dot-app");
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if ((data.size === 16 || data.size === 32) && Array.isArray(data.pixels) && data.pixels.length === data.size * data.size) {
-        size = data.size;
-        pixels = data.pixels;
-      }
-      if (typeof data.color === "string") color = data.color;
+      const raw = localStorage.getItem("dotsketch-works");
+      if (raw) works = JSON.parse(raw);
+      const savedColor = localStorage.getItem("dotsketch-color");
+      if (savedColor) color = savedColor;
     } catch (e) {}
+    if (!Array.isArray(works)) works = [];
+    if (works.length === 0) {
+      try {
+        const old = JSON.parse(localStorage.getItem("dot-app") || "null");
+        if (old && Number.isInteger(old.size) && old.size >= 4 && old.size <= 128 && Array.isArray(old.pixels)
+            && old.pixels.length === old.size * old.size && old.pixels.some((px) => px)) {
+          works = [{ id: "w" + Date.now(), name: "作品1", size: old.size, pixels: old.pixels, updatedAt: Date.now() }];
+          if (typeof old.color === "string") color = old.color;
+          saveWorks();
+        }
+      } catch (e) {}
+    }
   }
+  function renderHome() {
+    const grid = document.getElementById("workGrid");
+    grid.innerHTML = "";
+    if (works.length === 0) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "まだ作品がありません。「新規作成」から描き始められます。";
+      grid.appendChild(p);
+      return;
+    }
+    works.slice().sort((a, b) => b.updatedAt - a.updatedAt).forEach((work) => {
+      const card = document.createElement("div");
+      card.className = "work";
+      const thumb = document.createElement("canvas");
+      thumb.width = 128;
+      thumb.height = 128;
+      const tctx = thumb.getContext("2d");
+      const cell = 128 / work.size;
+      work.pixels.forEach((px, i) => {
+        if (!px) return;
+        tctx.fillStyle = px;
+        tctx.fillRect((i % work.size) * cell, Math.floor(i / work.size) * cell, cell, cell);
+      });
+      const name = document.createElement("div");
+      name.className = "work-name";
+      name.textContent = work.name;
+      const meta = document.createElement("div");
+      meta.className = "work-meta";
+      meta.textContent = work.size + "×" + work.size;
+      const del = document.createElement("button");
+      del.className = "work-del";
+      del.textContent = "削除";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!confirm("「" + work.name + "」を削除しますか？")) return;
+        works = works.filter((w) => w.id !== work.id);
+        saveWorks();
+        renderHome();
+      });
+      card.appendChild(thumb);
+      card.appendChild(name);
+      card.appendChild(meta);
+      card.appendChild(del);
+      card.addEventListener("click", () => openWork(work.id));
+      grid.appendChild(card);
+    });
+  }
+  function openWork(id) {
+    const work = works.find((w) => w.id === id);
+    if (!work) return;
+    currentId = id;
+    size = work.size;
+    pixels = work.pixels.slice();
+    undoStack = [];
+    redoStack = [];
+    document.getElementById("homeView").hidden = true;
+    document.getElementById("editorView").hidden = false;
+    document.getElementById("backBtn").hidden = false;
+    document.getElementById("sizeRow").hidden = false;
+    document.getElementById("titleText").textContent = work.name;
+    document.body.classList.add("editor");
+    syncSizeButtons();
+    updateUndoButtons();
+    render();
+  }
+  function goHome() {
+    saveLocal();
+    currentId = null;
+    document.getElementById("homeView").hidden = false;
+    document.getElementById("editorView").hidden = true;
+    document.getElementById("backBtn").hidden = true;
+    document.getElementById("sizeRow").hidden = true;
+    document.getElementById("titleText").textContent = "DotSketch";
+    document.body.classList.remove("editor");
+    renderHome();
+  }
+  document.getElementById("newBtn").addEventListener("click", () => {
+    const work = {
+      id: "w" + Date.now(),
+      name: "作品" + (works.length + 1),
+      size: 16,
+      pixels: new Array(16 * 16).fill(null),
+      updatedAt: Date.now()
+    };
+    works.push(work);
+    saveWorks();
+    openWork(work.id);
+  });
+  document.getElementById("backBtn").addEventListener("click", goHome);
+  document.getElementById("titleText").addEventListener("click", () => {
+    const work = works.find((w) => w.id === currentId);
+    if (!work) return;
+    const next = prompt("作品名", work.name);
+    if (next && next.trim()) {
+      work.name = next.trim();
+      document.getElementById("titleText").textContent = work.name;
+      saveWorks();
+    }
+  });
   function cellFromEvent(e) {
     const rect = board.getBoundingClientRect();
     const x = Math.floor((e.clientX - rect.left) / rect.width * size);
@@ -378,29 +532,28 @@
     b.addEventListener("click", () => setTool(b.dataset.tool));
   });
   function syncSizeButtons() {
-    document.querySelectorAll("#sizeRow button").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.size) === size);
-    });
+    document.getElementById("sizeBtn").textContent = size + "×" + size;
   }
-  document.querySelectorAll("#sizeRow button").forEach((b) => {
-    b.addEventListener("click", () => {
-      const next = Number(b.dataset.size);
-      if (next === size) return;
-      pushUndo();
-      const nextPixels = new Array(next * next).fill(null);
-      const copy = Math.min(size, next);
-      for (let y = 0; y < copy; y++) {
-        for (let x = 0; x < copy; x++) {
-          nextPixels[y * next + x] = pixels[y * size + x];
-        }
+  function askSize() {
+    const input = prompt("大きさ（4〜128）", String(size));
+    if (input === null) return;
+    const next = Math.floor(Number(input));
+    if (!Number.isFinite(next) || next < 4 || next > 128 || next === size) return;
+    pushUndo();
+    const nextPixels = new Array(next * next).fill(null);
+    const copy = Math.min(size, next);
+    for (let y = 0; y < copy; y++) {
+      for (let x = 0; x < copy; x++) {
+        nextPixels[y * next + x] = pixels[y * size + x];
       }
-      size = next;
-      pixels = nextPixels;
-      syncSizeButtons();
-      render();
-      saveLocal();
-    });
-  });
+    }
+    size = next;
+    pixels = nextPixels;
+    syncSizeButtons();
+    render();
+    saveLocal();
+  }
+  document.getElementById("sizeBtn").addEventListener("click", askSize);
   function setColor(next) {
     color = next;
     document.getElementById("currentSwatch").style.background = next;
@@ -510,17 +663,21 @@
     fileInput.value = "";
   });
   document.addEventListener("keydown", (e) => {
+    if (!currentId) return;
+    if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      askSize();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       document.getElementById(e.shiftKey ? "redoBtn" : "undoBtn").click();
     }
   });
 
-  loadLocal();
-  syncSizeButtons();
+  loadWorks();
   setColor(color);
-  updateUndoButtons();
-  render();
+  renderHome();
 </script>
 </body>
 </html>

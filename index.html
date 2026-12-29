@@ -20,12 +20,12 @@
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding: 16px;
+    padding: 0;
   }
   header {
-    max-width: 960px;
-    margin: 0 auto 16px;
-    padding-bottom: 12px;
+    margin: 0 0 16px;
+    padding: 10px 16px;
+    background: var(--panel);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -34,12 +34,13 @@
     flex-wrap: wrap;
   }
   h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
-  h1::before { content: "■ "; font-size: 14px; vertical-align: 2px; }
+  h1::before { content: ""; }
   main {
-    max-width: 960px;
+    max-width: 1200px;
     margin: 0 auto;
+    padding: 0 16px 16px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 300px;
     gap: 16px;
     align-items: start;
   }
@@ -58,7 +59,9 @@
     cursor: crosshair;
     image-rendering: pixelated;
   }
-  .panel { display: flex; flex-direction: column; gap: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 8px; }
+  .panel .card { padding: 12px; }
+  main > .card { background: transparent; border: none; padding: 0; }
   .label { font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.15em; font-weight: 700; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   button {
@@ -114,7 +117,7 @@
       repeating-conic-gradient(var(--check2) 0% 25%, var(--check1) 0% 50%) 0 0 / 16px 16px;
   }
   .hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
-  #homeView { max-width: 960px; margin: 0 auto; }
+  #homeView { max-width: 1200px; margin: 0 auto; padding: 0 16px 16px; }
   .home-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
   #newBtn {
     background: #3e90ff; color: #ffffff; border-color: #3e90ff;
@@ -173,7 +176,7 @@
 <header>
   <button id="backBtn" hidden>ホーム</button>
   <h1 id="titleText">DotSketch</h1>
-  <button id="themeBtn">白</button>
+  <button id="themeBtn">ライト</button>
   <div class="row" id="sizeRow" hidden>
     <button id="sizeBtn" title="大きさを指定 (S)">16×16</button>
   </div>
@@ -341,12 +344,16 @@
       if (savedColor) color = savedColor;
     } catch (e) {}
     if (!Array.isArray(works)) works = [];
+    works.forEach((w) => {
+      const m = /^作品(\d+)$/.exec(w.name || "");
+      if (m) w.name = "無題" + m[1];
+    });
     if (works.length === 0) {
       try {
         const old = JSON.parse(localStorage.getItem("dot-app") || "null");
         if (old && Number.isInteger(old.size) && old.size >= 4 && old.size <= 128 && Array.isArray(old.pixels)
             && old.pixels.length === old.size * old.size && old.pixels.some((px) => px)) {
-          works = [{ id: "w" + Date.now(), name: "作品1", size: old.size, pixels: old.pixels, updatedAt: Date.now() }];
+          works = [{ id: "w" + Date.now(), name: "無題1", size: old.size, pixels: old.pixels, updatedAt: Date.now() }];
           if (typeof old.color === "string") color = old.color;
           saveWorks();
         }
@@ -432,7 +439,7 @@
   document.getElementById("newBtn").addEventListener("click", () => {
     const work = {
       id: "w" + Date.now(),
-      name: "作品" + (works.length + 1),
+      name: "無題" + (works.length + 1),
       size: 16,
       pixels: new Array(16 * 16).fill(null),
       updatedAt: Date.now()
@@ -692,7 +699,7 @@
 
   function applyTheme() {
     document.body.classList.toggle("light", theme === "light");
-    document.getElementById("themeBtn").textContent = theme === "light" ? "黒" : "白";
+    document.getElementById("themeBtn").textContent = theme === "light" ? "ダーク" : "ライト";
     try { localStorage.setItem("dotsketch-theme", theme); } catch (e) {}
     if (currentId) render();
   }

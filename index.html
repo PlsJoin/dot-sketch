@@ -237,87 +237,85 @@
     .home-head { margin-bottom: 8px; }
   }
 
-  /* electronic medical record style */
+  /* plain white/gray, bevel buttons */
   body, body.light {
-    --bg: #dfe8ee; --panel: #f2f6f9; --border: #9db4c4; --text: #1a2a36;
-    --muted: #4a6070; --btn: #e8eff4; --btn-border: #9db4c4; --btn-hover: #d8e4ee;
-    --check1: #ffffff; --check2: #e2eaf0; --disabled: #93a7b5;
+    --bg: #e8e8e8; --panel: #f0f0f0; --border: #b0b0b0; --text: #111111;
+    --muted: #555555; --btn: #e4e4e4; --btn-border: #a0a0a0; --btn-hover: #ececec;
+    --check1: #ffffff; --check2: #dddddd; --disabled: #999999;
     font-family: "MS PGothic", "Yu Gothic", sans-serif;
     font-size: 13px;
   }
   header {
-    background: #cfe0ec; color: #14344d; padding: 6px 10px;
-    border-bottom: 1px solid #9db4c4;
+    background: #dcdcdc; color: #111111; padding: 6px 10px;
+    border-bottom: 1px solid #a0a0a0;
   }
   header h1 { font-size: 15px; font-weight: bold; }
   button {
-    border: 1px solid #9db4c4; border-radius: 2px;
-    background: #e8eff4; color: #1a2a36; box-shadow: none;
+    border: 2px solid; border-color: #ffffff #606060 #606060 #ffffff;
+    border-radius: 0; background: #e0e0e0; color: #111111;
+    box-shadow: inset -1px -1px #a0a0a0, inset 1px 1px #f4f4f4;
     font-size: 13px; padding: 5px 12px;
   }
-  button:hover { background: #d8e4ee; }
+  button:hover { background: #e6e6e6; }
   button:active, button.active {
-    background: #b9d2e6; color: #14344d; border-color: #6f93ad; box-shadow: none;
+    border-color: #606060 #ffffff #ffffff #606060;
+    box-shadow: inset 1px 1px #a0a0a0;
+    background: #d4d4d4; color: #111111;
   }
-  .card, .work {
-    background: #f2f6f9; border: 1px solid #9db4c4; border-radius: 0;
-  }
-  #toolBar { background: #e3edf4; border-right: 1px solid #9db4c4; }
-  body.light #toolBar { background: #e3edf4; }
+  .card, .work { background: #f0f0f0; border: 1px solid #b0b0b0; border-radius: 0; }
+  #toolBar { background: #e2e2e2; border-right: 1px solid #a0a0a0; }
+  body.light #toolBar { background: #e2e2e2; }
   #toolBar button {
-    background: transparent; color: #33566e; border: 1px solid transparent;
-    border-radius: 2px; box-shadow: none; width: 56px; margin: 2px auto;
+    background: #e0e0e0; color: #111111; border: 2px solid;
+    border-color: #ffffff #606060 #606060 #ffffff; border-radius: 0;
+    box-shadow: inset -1px -1px #a0a0a0, inset 1px 1px #f4f4f4;
+    width: 56px; margin: 2px auto;
   }
-  #toolBar button:hover { background: #d8e4ee; color: #14344d; }
+  #toolBar button:hover { background: #e6e6e6; color: #111111; }
   #toolBar button.active {
-    background: #b9d2e6; color: #14344d; border-color: #6f93ad; box-shadow: none;
+    background: #d4d4d4; color: #111111;
+    border-color: #606060 #ffffff #ffffff #606060;
+    box-shadow: inset 1px 1px #a0a0a0;
   }
   #toolBar button.active::before { display: none; }
-  #toolBar #exportBtn { background: #dcebf7; color: #14344d; width: 56px; border-color: #9db4c4; }
-  #toolBar #exportBtn:hover { background: #c9dff2; color: #14344d; }
-  #toolBar .sep { background: #b9cdd9; }
+  #toolBar #exportBtn { background: #e0e0e0; color: #111111; width: 56px; }
+  #toolBar #exportBtn:hover { background: #e6e6e6; color: #111111; }
+  #toolBar .sep { background: #b0b0b0; }
   .label {
-    color: #14344d; font-weight: bold; letter-spacing: 0;
-    background: #cfe0ec; border: 1px solid #b9cdd9;
+    color: #111111; font-weight: bold; letter-spacing: 0;
+    background: #dcdcdc; border: 1px solid #b0b0b0;
     padding: 3px 8px; margin: -12px -12px 10px;
   }
-  #board { border: 1px solid #6f93ad; }
+  #board { border: 1px solid #808080; }
   #hexInput {
-    background: #ffffff; color: #1a2a36; border: 1px solid #9db4c4;
-    border-radius: 0; font-family: "MS PGothic", sans-serif;
+    background: #ffffff; color: #111111; border: 2px solid;
+    border-color: #a0a0a0 #ffffff #ffffff #a0a0a0; border-radius: 0;
+    font-family: "MS PGothic", sans-serif;
   }
-  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #9db4c4; }
+  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #a0a0a0; }
   .save, #newBtn {
-    background: #dcebf7; color: #14344d; border: 1px solid #6f93ad; font-weight: bold;
+    background: #e0e0e0; color: #111111; font-weight: bold;
+    border-color: #ffffff #606060 #606060 #ffffff;
   }
-  .save:hover { background: #c9dff2; }
-  .swatch { border: 1px solid #9db4c4; }
-  .swatch.active { outline: 2px solid #2f6da3; outline-offset: 1px; }
-  #statusBar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    background: #e3edf4; border-top: 1px solid #9db4c4;
-    padding: 4px 10px; font-size: 12px; color: #33566e;
-    display: flex; gap: 16px;
-  }
-  #statusBar span { border: 1px solid #b9cdd9; background: #f2f6f9; padding: 2px 10px; }
-  #infoBar {
-    max-width: 1200px; margin: 0 auto 8px; padding: 0 16px;
-  }
+  .save:hover { background: #e6e6e6; }
+  .swatch { border: 1px solid #808080; }
+  .swatch.active { outline: 2px solid #111111; outline-offset: 1px; }
+  #infoBar { max-width: 1200px; margin: 0 auto 8px; padding: 0 16px; }
   #infoBar .inner {
-    background: #fff8dc; border: 1px solid #c9b458; color: #333333;
+    background: #ffffff; border: 1px solid #a0a0a0; color: #333333;
     padding: 6px 12px; display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px;
   }
-  #infoBar b { color: #14344d; }
-  body, body.light { font-size: 12px; --bg: #cfdde8; }
-  header { background: #5b84a6; color: #ffffff; padding: 4px 10px; }
-  header h1 { font-size: 14px; }
-  .label { background: #8fb3cc; color: #ffffff; border-color: #6f93ad; padding: 2px 8px; }
-  .card { padding: 8px; }
-  .panel .card { padding: 8px; }
-  .label { margin: -8px -8px 8px; }
-  button { font-size: 12px; padding: 4px 10px; }
-  #toolBar button { height: 48px; font-size: 10px; }
-  main { gap: 8px; }
+  #infoBar b { color: #111111; }
+  #statusBar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: #e2e2e2; border-top: 1px solid #a0a0a0;
+    padding: 4px 10px; font-size: 12px; color: #333333;
+    display: flex; gap: 16px;
+  }
+  #statusBar span {
+    border: 1px solid; border-color: #a0a0a0 #ffffff #ffffff #a0a0a0;
+    background: #ececec; padding: 2px 10px;
+  }
 </style>
 </head>
 <body>

@@ -103,8 +103,27 @@
   .hint { font-size: 12px; color: #71717a; line-height: 1.6; }
   @media (max-width: 720px) {
     body { padding: 8px; }
-    main { grid-template-columns: 1fr; }
+    header { margin-bottom: 8px; gap: 8px; flex-wrap: nowrap; }
+    h1 { font-size: 16px; }
+    header button { padding: 6px 10px; font-size: 13px; }
+    main { grid-template-columns: 1fr; gap: 8px; }
     .card { padding: 8px; }
+    main > .card:first-child {
+      position: sticky;
+      top: 8px;
+      z-index: 2;
+    }
+    #board { width: min(100%, 46dvh); }
+    .panel { gap: 8px; }
+    .label { margin-bottom: 4px; }
+    .row { flex-wrap: nowrap; }
+    .row button { flex: 1 1 0; padding: 8px 2px; font-size: 13px; white-space: nowrap; }
+    .palette { grid-template-columns: repeat(12, 1fr); }
+    .current { margin-top: 4px; }
+    #currentSwatch { width: 24px; height: 24px; }
+    #colorInput { width: 40px; height: 24px; }
+    #preview { width: 64px; height: 64px; }
+    .save { padding: 10px; }
   }
 </style>
 </head>

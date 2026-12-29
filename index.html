@@ -341,6 +341,44 @@
   #hexInput { border-color: #808080 #ffffff #ffffff #808080; }
   .swatch { border-color: #707070; }
   .swatch.active { outline-color: #111111; }
+  body, body.light {
+    --bg: #808080; --panel: #c0c0c0; --border: #808080; --text: #000000;
+    --muted: #333333; --btn: #c0c0c0; --btn-border: #808080; --btn-hover: #c8c8c8;
+    --check1: #ffffff; --check2: #d0d0d0; --disabled: #808080;
+    font-size: 12px; padding: 8px;
+  }
+  header {
+    background: linear-gradient(to right, #000080, #1084d0);
+    color: #ffffff; padding: 4px 8px; margin: 0;
+    border: 2px solid; border-color: #dfdfdf #404040 #404040 #dfdfdf;
+    border-bottom: none;
+  }
+  header h1 { font-size: 13px; }
+  #winBtns { margin-left: auto; display: flex; gap: 2px; }
+  #winBtns button { width: 22px; height: 20px; padding: 0; font-size: 11px; line-height: 1; }
+  header #themeBtn { margin-left: 8px; }
+  #menuBar {
+    background: #c0c0c0; padding: 4px 10px; display: flex; gap: 18px;
+    border-left: 2px solid #dfdfdf; border-right: 2px solid #404040;
+    font-size: 12px; color: #000000;
+  }
+  main, #homeView, #infoBar {
+    background: #c0c0c0; max-width: none; margin: 0;
+    border-left: 2px solid #dfdfdf; border-right: 2px solid #404040;
+    padding: 8px;
+  }
+  #infoBar { padding-bottom: 0; }
+  main { border-bottom: 2px solid #404040; padding-bottom: 28px; }
+  #homeView { border-bottom: 2px solid #404040; }
+  .card, .work { background: #c0c0c0; border: 2px groove #ececec; }
+  #toolBar, body.light #toolBar { background: #c0c0c0; border-right: 2px groove #ececec; }
+  .label { background: #c0c0c0; border: none; color: #000080; padding: 2px 0; }
+  #infoBar .inner { background: #ffffe1; border: 1px solid #808080; }
+  #statusBar { background: #c0c0c0; border-top: 2px groove #ececec; color: #000000; }
+  #statusBar span { background: #c0c0c0; border-color: #808080 #ffffff #ffffff #808080; }
+  button, #toolBar button, .save, #newBtn, #toolBar #exportBtn { background: #c0c0c0; }
+  button:hover, #toolBar button:hover, .save:hover { background: #c8c8c8; }
+  button:active, button.active, #toolBar button.active { background: #b4b4b4; }
 </style>
 </head>
 <body>
@@ -351,7 +389,9 @@
   <div class="row" id="sizeRow" hidden>
     <button id="sizeBtn" title="大きさを指定 (S)">16×16</button>
   </div>
+  <span id="winBtns"><button type="button">＿</button><button type="button">□</button><button type="button">×</button></span>
 </header>
+<div id="menuBar"><span>ファイル(F)</span><span>編集(E)</span><span>表示(V)</span><span>ヘルプ(H)</span></div>
 <section id="homeView">
   <div class="home-head">
     <p class="hint">作品はこの端末に残ります。</p>

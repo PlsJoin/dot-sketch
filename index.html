@@ -237,77 +237,69 @@
     .home-head { margin-bottom: 8px; }
   }
 
-  /* retro business software */
+  /* electronic medical record style */
   body, body.light {
-    --bg: #c0c0c0; --panel: #d4d0c8; --border: #808080; --text: #000000;
-    --muted: #333333; --btn: #d4d0c8; --btn-border: #808080; --btn-hover: #e4e0d8;
-    --check1: #ffffff; --check2: #d8d8d8; --disabled: #808080;
+    --bg: #dfe8ee; --panel: #f2f6f9; --border: #9db4c4; --text: #1a2a36;
+    --muted: #4a6070; --btn: #e8eff4; --btn-border: #9db4c4; --btn-hover: #d8e4ee;
+    --check1: #ffffff; --check2: #e2eaf0; --disabled: #93a7b5;
     font-family: "MS PGothic", "Yu Gothic", sans-serif;
     font-size: 13px;
   }
   header {
-    background: linear-gradient(to right, #000080, #1084d0);
-    color: #ffffff; padding: 6px 10px; border-bottom: 2px solid #404040;
+    background: #cfe0ec; color: #14344d; padding: 6px 10px;
+    border-bottom: 1px solid #9db4c4;
   }
-  header h1 { font-size: 15px; }
+  header h1 { font-size: 15px; font-weight: bold; }
   button {
-    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
-    border-radius: 0; background: #d4d0c8; color: #000000;
-    box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+    border: 1px solid #9db4c4; border-radius: 2px;
+    background: #e8eff4; color: #1a2a36; box-shadow: none;
     font-size: 13px; padding: 5px 12px;
   }
-  button:hover { background: #d4d0c8; }
+  button:hover { background: #d8e4ee; }
   button:active, button.active {
-    border-color: #404040 #ffffff #ffffff #404040;
-    box-shadow: inset 1px 1px #808080;
-    background: #c8c4bc; color: #000000;
+    background: #b9d2e6; color: #14344d; border-color: #6f93ad; box-shadow: none;
   }
   .card, .work {
-    background: #d4d0c8; border: 2px groove #ece9e0; border-radius: 0;
+    background: #f2f6f9; border: 1px solid #9db4c4; border-radius: 0;
   }
-  #toolBar {
-    background: #d4d0c8; border-right: 2px groove #ece9e0;
-  }
-  body.light #toolBar { background: #d4d0c8; }
+  #toolBar { background: #e3edf4; border-right: 1px solid #9db4c4; }
+  body.light #toolBar { background: #e3edf4; }
   #toolBar button {
-    background: #d4d0c8; color: #000000; border: 2px solid;
-    border-color: #ffffff #404040 #404040 #ffffff; border-radius: 0;
-    box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
-    width: 56px; margin: 2px auto;
+    background: transparent; color: #33566e; border: 1px solid transparent;
+    border-radius: 2px; box-shadow: none; width: 56px; margin: 2px auto;
   }
-  #toolBar button:hover { background: #dcd8d0; color: #000000; }
+  #toolBar button:hover { background: #d8e4ee; color: #14344d; }
   #toolBar button.active {
-    background: #c8c4bc; color: #000080;
-    border-color: #404040 #ffffff #ffffff #404040;
-    box-shadow: inset 1px 1px #808080;
+    background: #b9d2e6; color: #14344d; border-color: #6f93ad; box-shadow: none;
   }
   #toolBar button.active::before { display: none; }
-  #toolBar #exportBtn { background: #d4d0c8; color: #000000; width: 56px; }
-  #toolBar #exportBtn:hover { background: #dcd8d0; color: #000000; }
-  .label { color: #000080; font-weight: bold; letter-spacing: 0; }
-  #board { border: 2px solid; border-color: #404040 #ffffff #ffffff #404040; }
+  #toolBar #exportBtn { background: #dcebf7; color: #14344d; width: 56px; border-color: #9db4c4; }
+  #toolBar #exportBtn:hover { background: #c9dff2; color: #14344d; }
+  #toolBar .sep { background: #b9cdd9; }
+  .label {
+    color: #14344d; font-weight: bold; letter-spacing: 0;
+    background: #cfe0ec; border: 1px solid #b9cdd9;
+    padding: 3px 8px; margin: -12px -12px 10px;
+  }
+  #board { border: 1px solid #6f93ad; }
   #hexInput {
-    background: #ffffff; color: #000000; border: 2px solid;
-    border-color: #808080 #ffffff #ffffff #808080; border-radius: 0;
-    font-family: "MS PGothic", sans-serif;
+    background: #ffffff; color: #1a2a36; border: 1px solid #9db4c4;
+    border-radius: 0; font-family: "MS PGothic", sans-serif;
   }
-  #svArea, #hueBar, #preview, .work canvas {
-    border: 2px solid; border-color: #808080 #ffffff #ffffff #808080;
-  }
+  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #9db4c4; }
   .save, #newBtn {
-    background: #d4d0c8; color: #000000; border-color: #ffffff #404040 #404040 #ffffff;
-    font-weight: bold;
+    background: #dcebf7; color: #14344d; border: 1px solid #6f93ad; font-weight: bold;
   }
-  .save:hover { background: #dcd8d0; }
-  .swatch { border: 1px solid #404040; }
-  .swatch.active { outline: 2px dotted #000000; outline-offset: 1px; }
+  .save:hover { background: #c9dff2; }
+  .swatch { border: 1px solid #9db4c4; }
+  .swatch.active { outline: 2px solid #2f6da3; outline-offset: 1px; }
   #statusBar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    background: #d4d0c8; border-top: 2px groove #ece9e0;
-    padding: 4px 10px; font-size: 12px; color: #000000;
+    background: #e3edf4; border-top: 1px solid #9db4c4;
+    padding: 4px 10px; font-size: 12px; color: #33566e;
     display: flex; gap: 16px;
   }
-  #statusBar span { border: 1px solid; border-color: #808080 #ffffff #ffffff #808080; padding: 2px 10px; }
+  #statusBar span { border: 1px solid #b9cdd9; background: #f2f6f9; padding: 2px 10px; }
 </style>
 </head>
 <body>

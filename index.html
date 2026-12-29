@@ -308,6 +308,22 @@
   #statusBar span {
     border: 1px solid #c3d0da; background: #ffffff; padding: 2px 10px;
   }
+  button, #toolBar button, .save, #newBtn, #toolBar #exportBtn {
+    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
+    border-radius: 0; background: #d8d8d8; color: #111111;
+    box-shadow: inset -1px -1px #808080, inset 1px 1px #f0f0f0;
+  }
+  button:hover, #toolBar button:hover, .save:hover, #toolBar #exportBtn:hover {
+    background: #dedede; color: #111111;
+  }
+  button:active, button.active, #toolBar button.active {
+    border-color: #404040 #ffffff #ffffff #404040;
+    background: #c8c8c8; color: #111111;
+    box-shadow: inset 1px 1px #808080;
+  }
+  #toolBar button:active svg, #toolBar button:active span { transform: translate(1px, 1px); }
+  header { justify-content: flex-start; }
+  header #themeBtn { margin-left: auto; }
 </style>
 </head>
 <body>

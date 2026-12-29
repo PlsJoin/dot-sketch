@@ -324,6 +324,23 @@
   #toolBar button:active svg, #toolBar button:active span { transform: translate(1px, 1px); }
   header { justify-content: flex-start; }
   header #themeBtn { margin-left: auto; }
+  body, body.light {
+    --bg: #c8c8c8; --panel: #d4d4d4; --border: #909090; --text: #111111;
+    --muted: #444444; --btn: #d0d0d0; --btn-border: #808080; --btn-hover: #d8d8d8;
+    --check1: #ffffff; --check2: #cccccc; --disabled: #888888;
+  }
+  header { background: #bdbdbd; border-bottom: 1px solid #808080; }
+  .card, .work { background: #d4d4d4; border-color: #909090; }
+  #toolBar, body.light #toolBar { background: #c4c4c4; border-right: 1px solid #808080; }
+  #toolBar #exportBtn { margin: 2px auto; width: 56px; }
+  .label { background: #b8b8b8; border-color: #909090; color: #111111; }
+  #infoBar .inner { background: #e8e8e8; border-color: #909090; color: #222222; }
+  #statusBar { background: #c0c0c0; border-top: 1px solid #808080; color: #222222; }
+  #statusBar span { background: #d0d0d0; border-color: #909090 #ffffff #ffffff #909090; }
+  #board, #svArea, #hueBar, #preview, .work canvas { border-color: #808080; }
+  #hexInput { border-color: #808080 #ffffff #ffffff #808080; }
+  .swatch { border-color: #707070; }
+  .swatch.active { outline-color: #111111; }
 </style>
 </head>
 <body>

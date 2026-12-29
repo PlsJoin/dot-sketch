@@ -236,6 +236,78 @@
     #workGrid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .home-head { margin-bottom: 8px; }
   }
+
+  /* retro business software */
+  body, body.light {
+    --bg: #c0c0c0; --panel: #d4d0c8; --border: #808080; --text: #000000;
+    --muted: #333333; --btn: #d4d0c8; --btn-border: #808080; --btn-hover: #e4e0d8;
+    --check1: #ffffff; --check2: #d8d8d8; --disabled: #808080;
+    font-family: "MS PGothic", "Yu Gothic", sans-serif;
+    font-size: 13px;
+  }
+  header {
+    background: linear-gradient(to right, #000080, #1084d0);
+    color: #ffffff; padding: 6px 10px; border-bottom: 2px solid #404040;
+  }
+  header h1 { font-size: 15px; }
+  button {
+    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
+    border-radius: 0; background: #d4d0c8; color: #000000;
+    box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+    font-size: 13px; padding: 5px 12px;
+  }
+  button:hover { background: #d4d0c8; }
+  button:active, button.active {
+    border-color: #404040 #ffffff #ffffff #404040;
+    box-shadow: inset 1px 1px #808080;
+    background: #c8c4bc; color: #000000;
+  }
+  .card, .work {
+    background: #d4d0c8; border: 2px groove #ece9e0; border-radius: 0;
+  }
+  #toolBar {
+    background: #d4d0c8; border-right: 2px groove #ece9e0;
+  }
+  body.light #toolBar { background: #d4d0c8; }
+  #toolBar button {
+    background: #d4d0c8; color: #000000; border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff; border-radius: 0;
+    box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+    width: 56px; margin: 2px auto;
+  }
+  #toolBar button:hover { background: #dcd8d0; color: #000000; }
+  #toolBar button.active {
+    background: #c8c4bc; color: #000080;
+    border-color: #404040 #ffffff #ffffff #404040;
+    box-shadow: inset 1px 1px #808080;
+  }
+  #toolBar button.active::before { display: none; }
+  #toolBar #exportBtn { background: #d4d0c8; color: #000000; width: 56px; }
+  #toolBar #exportBtn:hover { background: #dcd8d0; color: #000000; }
+  .label { color: #000080; font-weight: bold; letter-spacing: 0; }
+  #board { border: 2px solid; border-color: #404040 #ffffff #ffffff #404040; }
+  #hexInput {
+    background: #ffffff; color: #000000; border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080; border-radius: 0;
+    font-family: "MS PGothic", sans-serif;
+  }
+  #svArea, #hueBar, #preview, .work canvas {
+    border: 2px solid; border-color: #808080 #ffffff #ffffff #808080;
+  }
+  .save, #newBtn {
+    background: #d4d0c8; color: #000000; border-color: #ffffff #404040 #404040 #ffffff;
+    font-weight: bold;
+  }
+  .save:hover { background: #dcd8d0; }
+  .swatch { border: 1px solid #404040; }
+  .swatch.active { outline: 2px dotted #000000; outline-offset: 1px; }
+  #statusBar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: #d4d0c8; border-top: 2px groove #ece9e0;
+    padding: 4px 10px; font-size: 12px; color: #000000;
+    display: flex; gap: 16px;
+  }
+  #statusBar span { border: 1px solid; border-color: #808080 #ffffff #ffffff #808080; padding: 2px 10px; }
 </style>
 </head>
 <body>
@@ -359,7 +431,7 @@
     const cell = board.width / size;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? (theme === "light" ? "#ffffff" : "#2a2b34") : (theme === "light" ? "#e4e4e7" : "#23242d");
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#ffffff" : "#d8d8d8";
         ctx.fillRect(x * cell, y * cell, cell, cell);
         const p = pixels[y * size + x];
         if (p) {
@@ -369,7 +441,7 @@
       }
     }
     if (gridOn) {
-      ctx.strokeStyle = theme === "light" ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.08)";
+      ctx.strokeStyle = "rgba(0,0,0,0.15)";
       ctx.lineWidth = 1;
       for (let i = 1; i < size; i++) {
         ctx.beginPath();
@@ -631,6 +703,7 @@
   });
   function syncSizeButtons() {
     document.getElementById("sizeBtn").textContent = size + "×" + size;
+    document.getElementById("statusSize").textContent = size + "×" + size;
   }
   function askSize() {
     const input = prompt("大きさ（4〜128）", String(size));
@@ -872,5 +945,6 @@
   applyTheme();
   renderHome();
 </script>
+<footer id="statusBar"><span>準備完了</span><span id="statusSize">16×16</span></footer>
 </body>
 </html>

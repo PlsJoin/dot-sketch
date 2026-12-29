@@ -8,20 +8,23 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    background: #f4f4f5;
+    background: #ffffff;
     color: #18181b;
     padding: 16px;
   }
   header {
     max-width: 960px;
     margin: 0 auto 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #18181b;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
   }
-  h1 { font-size: 20px; font-weight: 700; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+  h1::before { content: "■ "; font-size: 14px; vertical-align: 2px; }
   main {
     max-width: 960px;
     margin: 0 auto;
@@ -32,29 +35,29 @@
   }
   .card {
     background: #ffffff;
-    border: 1px solid #d4d4d8;
-    border-radius: 4px;
+    border: 1px solid #a1a1aa;
+    border-radius: 0;
     padding: 16px;
   }
   .canvas-wrap { display: flex; justify-content: center; }
   #board {
     width: min(100%, 560px);
     aspect-ratio: 1;
-    border: 1px solid #a1a1aa;
+    border: 2px solid #18181b;
     touch-action: none;
     cursor: crosshair;
     image-rendering: pixelated;
   }
   .panel { display: flex; flex-direction: column; gap: 16px; }
-  .label { font-size: 12px; color: #52525b; margin-bottom: 8px; }
+  .label { font-size: 11px; color: #52525b; margin-bottom: 8px; letter-spacing: 0.15em; font-weight: 700; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   button {
     font: inherit;
     font-size: 14px;
     background: #ffffff;
     color: #18181b;
-    border: 1px solid #d4d4d8;
-    border-radius: 8px;
+    border: 1px solid #a1a1aa;
+    border-radius: 2px;
     padding: 8px 12px;
     cursor: pointer;
   }
@@ -75,12 +78,12 @@
   .palette {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
+    gap: 2px;
   }
   .swatch {
     aspect-ratio: 1;
     border: 1px solid #d4d4d8;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 0;
     cursor: pointer;
   }
@@ -89,9 +92,9 @@
   #currentSwatch {
     width: 32px; height: 32px;
     border: 1px solid #a1a1aa;
-    border-radius: 4px;
+    border-radius: 0;
   }
-  #colorInput { width: 48px; height: 32px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; padding: 2px; cursor: pointer; }
+  #colorInput { width: 48px; height: 32px; border: 1px solid #a1a1aa; border-radius: 2px; background: #fff; padding: 2px; cursor: pointer; }
   #hexText { font-size: 14px; color: #52525b; }
   #preview {
     width: 128px; height: 128px;
@@ -113,12 +116,12 @@
     gap: 16px;
   }
   .work {
-    background: #ffffff; border: 1px solid #d4d4d8; border-radius: 4px;
+    background: #ffffff; border: 1px solid #a1a1aa; border-radius: 0;
     padding: 8px; cursor: pointer; text-align: left;
   }
   .work canvas {
     width: 100%; aspect-ratio: 1; display: block;
-    border: 1px solid #e4e4e7; image-rendering: pixelated;
+    border: 1px solid #18181b; image-rendering: pixelated;
     background: repeating-conic-gradient(#e4e4e7 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px;
   }
   .work-name { font-size: 14px; font-weight: 700; margin-top: 8px; }

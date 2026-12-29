@@ -7,16 +7,26 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
+    --bg: #191a20; --panel: #23242d; --border: #34353f; --text: #e6e7eb;
+    --muted: #9a9cab; --btn: #2e2f3a; --btn-border: #3f404c; --btn-hover: #383945;
+    --check1: #2a2b34; --check2: #23242d; --disabled: #62636e;
+  }
+  body.light {
+    --bg: #f4f4f5; --panel: #ffffff; --border: #d4d4d8; --text: #18181b;
+    --muted: #52525b; --btn: #ffffff; --btn-border: #d4d4d8; --btn-hover: #ececef;
+    --check1: #ffffff; --check2: #e4e4e7; --disabled: #a1a1aa;
+  }
+  body {
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    background: #191a20;
-    color: #e6e7eb;
+    background: var(--bg);
+    color: var(--text);
     padding: 16px;
   }
   header {
     max-width: 960px;
     margin: 0 auto 16px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #34353f;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -34,8 +44,8 @@
     align-items: start;
   }
   .card {
-    background: #23242d;
-    border: 1px solid #34353f;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 0;
     padding: 16px;
   }
@@ -43,28 +53,28 @@
   #board {
     width: min(100%, 560px);
     aspect-ratio: 1;
-    border: 1px solid #34353f;
+    border: 1px solid var(--border);
     touch-action: none;
     cursor: crosshair;
     image-rendering: pixelated;
   }
   .panel { display: flex; flex-direction: column; gap: 16px; }
-  .label { font-size: 11px; color: #9a9cab; margin-bottom: 8px; letter-spacing: 0.15em; font-weight: 700; }
+  .label { font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.15em; font-weight: 700; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   button {
     font: inherit;
     font-size: 13px;
-    background: #2e2f3a;
-    color: #e6e7eb;
-    border: 1px solid #3f404c;
+    background: var(--btn);
+    color: var(--text);
+    border: 1px solid var(--btn-border);
     border-radius: 2px;
     padding: 6px 10px;
     cursor: pointer;
   }
-  button:hover { background: #383945; border-color: #55565f; }
+  button:hover { background: var(--btn-hover); }
   button.active { background: #3e90ff; color: #ffffff; border-color: #3e90ff; }
-  button:disabled { color: #62636e; cursor: default; }
-  button:disabled:hover { background: #2e2f3a; border-color: #3f404c; }
+  button:disabled { color: var(--disabled); cursor: default; }
+  button:disabled:hover { background: var(--btn); border-color: var(--btn-border); }
   .save {
     background: #3e90ff;
     color: #ffffff;
@@ -82,7 +92,7 @@
   }
   .swatch {
     aspect-ratio: 1;
-    border: 1px solid #34353f;
+    border: 1px solid var(--border);
     border-radius: 0;
     padding: 0;
     cursor: pointer;
@@ -91,19 +101,19 @@
   .current { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   #currentSwatch {
     width: 32px; height: 32px;
-    border: 1px solid #3f404c;
+    border: 1px solid var(--btn-border);
     border-radius: 0;
   }
-  #colorInput { width: 48px; height: 32px; border: 1px solid #3f404c; border-radius: 2px; background: #2e2f3a; padding: 2px; cursor: pointer; }
-  #hexText { font-size: 13px; color: #9a9cab; font-family: Consolas, monospace; }
+  #colorInput { width: 48px; height: 32px; border: 1px solid var(--btn-border); border-radius: 2px; background: var(--btn); padding: 2px; cursor: pointer; }
+  #hexText { font-size: 13px; color: var(--muted); font-family: Consolas, monospace; }
   #preview {
     width: 128px; height: 128px;
-    border: 1px solid #34353f;
+    border: 1px solid var(--border);
     image-rendering: pixelated;
     background:
-      repeating-conic-gradient(#2a2b34 0% 25%, #23242d 0% 50%) 0 0 / 16px 16px;
+      repeating-conic-gradient(var(--check2) 0% 25%, var(--check1) 0% 50%) 0 0 / 16px 16px;
   }
-  .hint { font-size: 12px; color: #9a9cab; line-height: 1.6; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
   #homeView { max-width: 960px; margin: 0 auto; }
   .home-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
   #newBtn {
@@ -116,18 +126,18 @@
     gap: 16px;
   }
   .work {
-    background: #23242d; border: 1px solid #34353f; border-radius: 0;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 0;
     padding: 8px; cursor: pointer; text-align: left;
   }
   .work canvas {
     width: 100%; aspect-ratio: 1; display: block;
-    border: 1px solid #34353f; image-rendering: pixelated;
-    background: repeating-conic-gradient(#2a2b34 0% 25%, #23242d 0% 50%) 0 0 / 16px 16px;
+    border: 1px solid var(--border); image-rendering: pixelated;
+    background: repeating-conic-gradient(var(--check2) 0% 25%, var(--check1) 0% 50%) 0 0 / 16px 16px;
   }
   .work-name { font-size: 14px; font-weight: 700; margin-top: 8px; }
-  .work-meta { font-size: 12px; color: #9a9cab; font-family: Consolas, monospace; margin-top: 2px; }
+  .work-meta { font-size: 12px; color: var(--muted); font-family: Consolas, monospace; margin-top: 2px; }
   .work-del { margin-top: 8px; padding: 4px 10px; font-size: 12px; }
-  .empty { color: #9a9cab; font-size: 14px; }
+  .empty { color: var(--muted); font-size: 14px; }
   [hidden] { display: none !important; }
   @media (max-width: 720px) {
     body { padding: 8px; }
@@ -163,6 +173,7 @@
 <header>
   <button id="backBtn" hidden>ホーム</button>
   <h1 id="titleText">DotSketch</h1>
+  <button id="themeBtn">白</button>
   <div class="row" id="sizeRow" hidden>
     <button id="sizeBtn" title="大きさを指定 (S)">16×16</button>
   </div>
@@ -241,6 +252,7 @@
   let lastCell = null;
   let works = [];
   let currentId = null;
+  let theme = localStorage.getItem("dotsketch-theme") || "dark";
 
   const board = document.getElementById("board");
   const ctx = board.getContext("2d");
@@ -271,7 +283,7 @@
     const cell = board.width / size;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2b34" : "#23242d";
+        ctx.fillStyle = (x + y) % 2 === 0 ? (theme === "light" ? "#ffffff" : "#2a2b34") : (theme === "light" ? "#e4e4e7" : "#23242d");
         ctx.fillRect(x * cell, y * cell, cell, cell);
         const p = pixels[y * size + x];
         if (p) {
@@ -281,7 +293,7 @@
       }
     }
     if (gridOn) {
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.strokeStyle = theme === "light" ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.08)";
       ctx.lineWidth = 1;
       for (let i = 1; i < size; i++) {
         ctx.beginPath();
@@ -678,8 +690,19 @@
     }
   });
 
+  function applyTheme() {
+    document.body.classList.toggle("light", theme === "light");
+    document.getElementById("themeBtn").textContent = theme === "light" ? "黒" : "白";
+    try { localStorage.setItem("dotsketch-theme", theme); } catch (e) {}
+    if (currentId) render();
+  }
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    theme = theme === "light" ? "dark" : "light";
+    applyTheme();
+  });
   loadWorks();
   setColor(color);
+  applyTheme();
   renderHome();
 </script>
 </body>

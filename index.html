@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DotSketch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #f4f4f5;
+    color: #18181b;
+    padding: 16px;
+  }
+  header {
+    max-width: 960px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 20px; font-weight: 700; }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 16px;
+    align-items: start;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #d4d4d8;
+    border-radius: 4px;
+    padding: 16px;
+  }
+  .canvas-wrap { display: flex; justify-content: center; }
+  #board {
+    width: min(100%, 560px);
+    aspect-ratio: 1;
+    border: 1px solid #a1a1aa;
+    touch-action: none;
+    cursor: crosshair;
+    image-rendering: pixelated;
+  }
+  .panel { display: flex; flex-direction: column; gap: 16px; }
+  .label { font-size: 12px; color: #52525b; margin-bottom: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit;
+    font-size: 14px;
+    background: #ffffff;
+    color: #18181b;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #a1a1aa; }
+  button.active { background: #18181b; color: #ffffff; border-color: #18181b; }
+  button:disabled { color: #a1a1aa; cursor: default; }
+  button:disabled:hover { border-color: #d4d4d8; }
+  .save {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    width: 100%;
+    padding: 12px;
+    font-weight: 700;
+  }
+  .save:hover { border-color: #1d4ed8; background: #1d4ed8; }
+  .sub-save { width: 100%; }
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+  }
+  .swatch {
+    aspect-ratio: 1;
+    border: 1px solid #d4d4d8;
+    border-radius: 4px;
+    padding: 0;
+    cursor: pointer;
+  }
+  .swatch.active { outline: 2px solid #18181b; outline-offset: 1px; }
+  .current { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  #currentSwatch {
+    width: 32px; height: 32px;
+    border: 1px solid #a1a1aa;
+    border-radius: 4px;
+  }
+  #colorInput { width: 48px; height: 32px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; padding: 2px; cursor: pointer; }
+  #hexText { font-size: 14px; color: #52525b; }
+  #preview {
+    width: 128px; height: 128px;
+    border: 1px solid #d4d4d8;
+    image-rendering: pixelated;
+    background:
+      repeating-conic-gradient(#e4e4e7 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px;
+  }
+  .hint { font-size: 12px; color: #71717a; line-height: 1.6; }
+  @media (max-width: 720px) {
+    body { padding: 8px; }
+    main { grid-template-columns: 1fr; }
+    .card { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>DotSketch</h1>
+  <div class="row" id="sizeRow">
+    <button data-size="16" class="active">16×16</button>
+    <button data-size="32">32×32</button>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="canvas-wrap">
+      <canvas id="board" width="640" height="640"></canvas>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="card">
+      <div class="label">道具</div>
+      <div class="row" id="toolRow">
+        <button data-tool="pen" class="active">ペン</button>
+        <button data-tool="eraser">消しゴム</button>
+        <button data-tool="fill">塗りつぶし</button>
+        <button data-tool="picker">スポイト</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="undoBtn">元に戻す</button>
+        <button id="redoBtn">やり直す</button>
+        <button id="clearBtn">全部消す</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="gridBtn" class="active">マス目</button>
+        <button id="mirrorBtn">左右対称</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">色</div>
+      <div class="palette" id="palette"></div>
+      <div class="current">
+        <div id="currentSwatch"></div>
+        <input type="color" id="colorInput" value="#18181b">
+        <span id="hexText">#18181b</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">プレビュー</div>
+      <canvas id="preview" width="128" height="128"></canvas>
+    </div>
+    <div class="card">
+      <button class="save" id="saveBtn">PNGで保存</button>
+      <div style="height:8px"></div>
+      <button class="sub-save" id="saveBigBtn">512×512で保存</button>
+      <div style="height:8px"></div>
+      <button class="sub-save" id="importBtn">画像を読み込む</button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <p class="hint" style="margin-top:8px">描いた絵はこの端末に自動で残ります。</p>
+    </div>
+  </div>
+</main>
+<script>
+  const PRESET = [
+    "#000000", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#ffffff", "#7c2d12", "#b45309",
+    "#dc2626", "#ea580c", "#f59e0b", "#facc15", "#84cc16", "#16a34a", "#0d9488", "#06b6d4",
+    "#2563eb", "#1e3a8a", "#7c3aed", "#c026d3", "#db2777", "#fda4af", "#fde68a", "#bbf7d0"
+  ];
+  let size = 16;
+  let pixels = new Array(size * size).fill(null);
+  let tool = "pen";
+  let color = "#18181b";
+  let gridOn = true;
+  let mirrorOn = false;
+  let undoStack = [];
+  let redoStack = [];
+  let drawing = false;
+  let lastCell = null;
+
+  const board = document.getElementById("board");
+  const ctx = board.getContext("2d");
+  const preview = document.getElementById("preview");
+  const pctx = preview.getContext("2d");
+
+  function snapshot() {
+    return { size: size, pixels: pixels.slice() };
+  }
+  function pushUndo() {
+    undoStack.push(snapshot());
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack = [];
+    updateUndoButtons();
+  }
+  function restore(snap) {
+    size = snap.size;
+    pixels = snap.pixels.slice();
+    syncSizeButtons();
+    render();
+    saveLocal();
+  }
+  function updateUndoButtons() {
+    document.getElementById("undoBtn").disabled = undoStack.length === 0;
+    document.getElementById("redoBtn").disabled = redoStack.length === 0;
+  }
+  function render() {
+    const cell = board.width / size;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#ffffff" : "#e4e4e7";
+        ctx.fillRect(x * cell, y * cell, cell, cell);
+        const p = pixels[y * size + x];
+        if (p) {
+          ctx.fillStyle = p;
+          ctx.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+    }
+    if (gridOn) {
+      ctx.strokeStyle = "rgba(0,0,0,0.12)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < size; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * cell, 0);
+        ctx.lineTo(i * cell, board.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * cell);
+        ctx.lineTo(board.width, i * cell);
+        ctx.stroke();
+      }
+    }
+    pctx.clearRect(0, 0, 128, 128);
+    const pcell = 128 / size;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const p = pixels[y * size + x];
+        if (p) {
+          pctx.fillStyle = p;
+          pctx.fillRect(x * pcell, y * pcell, pcell, pcell);
+        }
+      }
+    }
+  }
+  function saveLocal() {
+    try {
+      localStorage.setItem("dot-app", JSON.stringify({ size: size, pixels: pixels, color: color }));
+    } catch (e) {}
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem("dot-app");
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if ((data.size === 16 || data.size === 32) && Array.isArray(data.pixels) && data.pixels.length === data.size * data.size) {
+        size = data.size;
+        pixels = data.pixels;
+      }
+      if (typeof data.color === "string") color = data.color;
+    } catch (e) {}
+  }
+  function cellFromEvent(e) {
+    const rect = board.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) / rect.width * size);
+    const y = Math.floor((e.clientY - rect.top) / rect.height * size);
+    if (x < 0 || y < 0 || x >= size || y >= size) return null;
+    return { x: x, y: y };
+  }
+  function paintCell(x, y) {
+    const value = tool === "eraser" ? null : color;
+    pixels[y * size + x] = value;
+    if (mirrorOn) pixels[y * size + (size - 1 - x)] = value;
+  }
+  function paintLine(from, to) {
+    const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), 1);
+    for (let i = 0; i <= steps; i++) {
+      const x = Math.round(from.x + (to.x - from.x) * i / steps);
+      const y = Math.round(from.y + (to.y - from.y) * i / steps);
+      paintCell(x, y);
+    }
+  }
+  function floodFill(startX, startY) {
+    const target = pixels[startY * size + startX];
+    if (target === color) return;
+    const stack = [[startX, startY]];
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      if (x < 0 || y < 0 || x >= size || y >= size) continue;
+      if (pixels[y * size + x] !== target) continue;
+      pixels[y * size + x] = color;
+      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    if (mirrorOn) {
+      const mx = size - 1 - startX;
+      const mTarget = pixels[startY * size + mx];
+      if (mTarget !== color) {
+        const mStack = [[mx, startY]];
+        while (mStack.length) {
+          const [x, y] = mStack.pop();
+          if (x < 0 || y < 0 || x >= size || y >= size) continue;
+          if (pixels[y * size + x] !== mTarget) continue;
+          pixels[y * size + x] = color;
+          mStack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+      }
+    }
+  }
+  board.addEventListener("pointerdown", (e) => {
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    board.setPointerCapture(e.pointerId);
+    if (tool === "picker") {
+      const p = pixels[cell.y * size + cell.x];
+      if (p) setColor(p);
+      setTool("pen");
+      return;
+    }
+    pushUndo();
+    drawing = true;
+    lastCell = cell;
+    if (tool === "fill") {
+      floodFill(cell.x, cell.y);
+      drawing = false;
+    } else {
+      paintCell(cell.x, cell.y);
+    }
+    render();
+    saveLocal();
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    paintLine(lastCell, cell);
+    lastCell = cell;
+    render();
+  });
+  function endDraw() {
+    if (!drawing) return;
+    drawing = false;
+    lastCell = null;
+    saveLocal();
+  }
+  board.addEventListener("pointerup", endDraw);
+  board.addEventListener("pointercancel", endDraw);
+
+  function setTool(next) {
+    tool = next;
+    document.querySelectorAll("#toolRow button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tool === next);
+    });
+  }
+  document.querySelectorAll("#toolRow button").forEach((b) => {
+    b.addEventListener("click", () => setTool(b.dataset.tool));
+  });
+  function syncSizeButtons() {
+    document.querySelectorAll("#sizeRow button").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.size) === size);
+    });
+  }
+  document.querySelectorAll("#sizeRow button").forEach((b) => {
+    b.addEventListener("click", () => {
+      const next = Number(b.dataset.size);
+      if (next === size) return;
+      pushUndo();
+      const nextPixels = new Array(next * next).fill(null);
+      const copy = Math.min(size, next);
+      for (let y = 0; y < copy; y++) {
+        for (let x = 0; x < copy; x++) {
+          nextPixels[y * next + x] = pixels[y * size + x];
+        }
+      }
+      size = next;
+      pixels = nextPixels;
+      syncSizeButtons();
+      render();
+      saveLocal();
+    });
+  });
+  function setColor(next) {
+    color = next;
+    document.getElementById("currentSwatch").style.background = next;
+    document.getElementById("colorInput").value = next;
+    document.getElementById("hexText").textContent = next;
+    document.querySelectorAll(".swatch").forEach((s) => {
+      s.classList.toggle("active", s.dataset.color === next);
+    });
+    saveLocal();
+  }
+  const palette = document.getElementById("palette");
+  PRESET.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "swatch";
+    b.style.background = c;
+    b.dataset.color = c;
+    b.title = c;
+    b.addEventListener("click", () => setColor(c));
+    palette.appendChild(b);
+  });
+  document.getElementById("colorInput").addEventListener("input", (e) => setColor(e.target.value));
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    if (!undoStack.length) return;
+    redoStack.push(snapshot());
+    restore(undoStack.pop());
+    updateUndoButtons();
+  });
+  document.getElementById("redoBtn").addEventListener("click", () => {
+    if (!redoStack.length) return;
+    undoStack.push(snapshot());
+    restore(redoStack.pop());
+    updateUndoButtons();
+  });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if (!pixels.some((p) => p)) return;
+    if (!confirm("全部消しますか？")) return;
+    pushUndo();
+    pixels = new Array(size * size).fill(null);
+    render();
+    saveLocal();
+  });
+  document.getElementById("gridBtn").addEventListener("click", (e) => {
+    gridOn = !gridOn;
+    e.currentTarget.classList.toggle("active", gridOn);
+    render();
+  });
+  document.getElementById("mirrorBtn").addEventListener("click", (e) => {
+    mirrorOn = !mirrorOn;
+    e.currentTarget.classList.toggle("active", mirrorOn);
+  });
+  function exportPng(outSize, filename) {
+    const out = document.createElement("canvas");
+    out.width = outSize;
+    out.height = outSize;
+    const octx = out.getContext("2d");
+    const cell = outSize / size;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const p = pixels[y * size + x];
+        if (p) {
+          octx.fillStyle = p;
+          octx.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+    }
+    const a = document.createElement("a");
+    a.href = out.toDataURL("image/png");
+    a.download = filename;
+    a.click();
+  }
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    exportPng(size, "dot-" + size + ".png");
+  });
+  document.getElementById("saveBigBtn").addEventListener("click", () => {
+    exportPng(512, "dot-512.png");
+  });
+  const fileInput = document.getElementById("fileInput");
+  document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      pushUndo();
+      const tmp = document.createElement("canvas");
+      tmp.width = size;
+      tmp.height = size;
+      const tctx = tmp.getContext("2d");
+      tctx.imageSmoothingEnabled = false;
+      tctx.drawImage(img, 0, 0, size, size);
+      const data = tctx.getImageData(0, 0, size, size).data;
+      for (let i = 0; i < size * size; i++) {
+        const a = data[i * 4 + 3];
+        if (a < 128) {
+          pixels[i] = null;
+        } else {
+          const hex = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]]
+            .map((v) => v.toString(16).padStart(2, "0")).join("");
+          pixels[i] = "#" + hex;
+        }
+      }
+      URL.revokeObjectURL(img.src);
+      render();
+      saveLocal();
+    };
+    img.src = URL.createObjectURL(file);
+    fileInput.value = "";
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      document.getElementById(e.shiftKey ? "redoBtn" : "undoBtn").click();
+    }
+  });
+
+  loadLocal();
+  syncSizeButtons();
+  setColor(color);
+  updateUndoButtons();
+  render();
+</script>
+</body>
+</html>

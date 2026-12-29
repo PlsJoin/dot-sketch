@@ -40,7 +40,7 @@
     margin: 0 auto;
     padding: 0 16px 16px;
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr) 300px;
+    grid-template-columns: 64px minmax(0, 1fr) 300px;
     gap: 16px;
     align-items: start;
   }
@@ -61,17 +61,27 @@
   }
   .panel { display: flex; flex-direction: column; gap: 8px; }
   #toolBar {
-    display: flex; flex-direction: column; gap: 4px;
-    background: var(--panel); border: 1px solid var(--border);
-    padding: 6px; align-self: start;
+    display: flex; flex-direction: column; gap: 2px;
+    background: #101116; border-right: 1px solid var(--border);
+    padding: 8px 0; align-self: stretch; margin: -16px 0 -16px -16px;
   }
+  body.light #toolBar { background: #ececef; }
   #toolBar button {
-    width: 64px; height: 54px; padding: 4px 0;
+    width: 64px; height: 56px; padding: 4px 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    font-size: 11px;
+    font-size: 11px; background: transparent; border: none; border-radius: 0;
+    color: var(--muted); position: relative;
   }
+  #toolBar button:hover { background: rgba(128,128,140,0.12); color: var(--text); }
+  #toolBar button.active { background: transparent; color: #3e90ff; }
+  #toolBar button.active::before {
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #3e90ff;
+  }
+  #toolBar .spacer { flex: 1; }
+  #toolBar #exportBtn { background: #3e90ff; color: #ffffff; margin: 0 6px; width: 52px; }
+  #toolBar #exportBtn:hover { background: #5aa2ff; color: #ffffff; }
   #toolBar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  #toolBar .sep { height: 1px; background: var(--border); margin: 4px 2px; }
+  #toolBar .sep { height: 1px; background: var(--border); margin: 6px 12px; }
   .swatch-wrap { position: relative; aspect-ratio: 1; }
   .swatch-wrap .swatch { width: 100%; height: 100%; display: block; }
   .swatch-del {
@@ -197,10 +207,13 @@
     header { margin-bottom: 6px; gap: 8px; flex-wrap: nowrap; }
     h1 { font-size: 16px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     header button { padding: 6px 10px; font-size: 13px; }
-    main { grid-template-columns: 56px 1fr; gap: 6px; padding: 0 8px 8px; }
+    main { grid-template-columns: 52px 1fr; gap: 6px; padding: 0 8px 8px; }
+    #toolBar { margin: -6px 0 -8px -8px; }
+    #toolBar button { width: 52px; }
+    #toolBar #exportBtn { width: 42px; }
     .panel { grid-column: 1 / -1; }
     #toolBar { padding: 4px; }
-    #toolBar button { width: 46px; height: 46px; font-size: 9px; }
+    #toolBar button { height: 48px; font-size: 9px; }
     #toolBar svg { width: 20px; height: 20px; }
     .card { padding: 6px; }
     .canvas-wrap { justify-content: center; }
@@ -227,7 +240,6 @@
 </head>
 <body>
 <header>
-  <button id="backBtn" hidden>ホーム</button>
   <h1 id="titleText">DotSketch</h1>
   <button id="renameBtn" hidden>名前を変更</button>
   <button id="themeBtn">ライト</button>
@@ -255,6 +267,9 @@
     <div class="sep"></div>
     <button id="gridBtn" class="active" title="マス目"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg><span>マス目</span></button>
     <button id="mirrorBtn" title="左右対称"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="3 3"/><path d="M9 7L4 12l5 5z"/><path d="M15 7l5 5-5 5z"/></svg><span>左右対称</span></button>
+    <div class="spacer"></div>
+    <button id="homeBtn" title="ホーム"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>ホーム</span></button>
+    <button id="exportBtn" title="PNGで保存"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span>出力</span></button>
   </nav>
   <div class="card">
     <div class="canvas-wrap">
@@ -475,7 +490,6 @@
     redoStack = [];
     document.getElementById("homeView").hidden = true;
     document.getElementById("editorView").hidden = false;
-    document.getElementById("backBtn").hidden = false;
     document.getElementById("renameBtn").hidden = false;
     document.getElementById("sizeRow").hidden = false;
     document.getElementById("titleText").textContent = work.name;
@@ -489,7 +503,6 @@
     currentId = null;
     document.getElementById("homeView").hidden = false;
     document.getElementById("editorView").hidden = true;
-    document.getElementById("backBtn").hidden = true;
     document.getElementById("renameBtn").hidden = true;
     document.getElementById("sizeRow").hidden = true;
     document.getElementById("titleText").textContent = "DotSketch";
@@ -508,7 +521,8 @@
     saveWorks();
     openWork(work.id);
   });
-  document.getElementById("backBtn").addEventListener("click", goHome);
+  document.getElementById("homeBtn").addEventListener("click", goHome);
+  document.getElementById("exportBtn").addEventListener("click", () => document.getElementById("saveBtn").click());
   function renameWork() {
     const work = works.find((w) => w.id === currentId);
     if (!work) return;

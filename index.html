@@ -237,84 +237,76 @@
     .home-head { margin-bottom: 8px; }
   }
 
-  /* plain white/gray, bevel buttons */
+  /* white, faint blue tint */
   body, body.light {
-    --bg: #e8e8e8; --panel: #f0f0f0; --border: #b0b0b0; --text: #111111;
-    --muted: #555555; --btn: #e4e4e4; --btn-border: #a0a0a0; --btn-hover: #ececec;
-    --check1: #ffffff; --check2: #dddddd; --disabled: #999999;
+    --bg: #ffffff; --panel: #f7f9fb; --border: #b8c4ce; --text: #16222c;
+    --muted: #5a6d7a; --btn: #eef3f7; --btn-border: #8a9bab; --btn-hover: #e2ecf3;
+    --check1: #ffffff; --check2: #e3e9ee; --disabled: #9db0bd;
     font-family: "MS PGothic", "Yu Gothic", sans-serif;
     font-size: 13px;
   }
   header {
-    background: #dcdcdc; color: #111111; padding: 6px 10px;
-    border-bottom: 1px solid #a0a0a0;
+    background: #eef3f7; color: #16222c; padding: 6px 10px;
+    border-bottom: 1px solid #b8c4ce; margin-bottom: 8px;
   }
   header h1 { font-size: 15px; font-weight: bold; }
   button {
-    border: 2px solid; border-color: #ffffff #606060 #606060 #ffffff;
-    border-radius: 0; background: #e0e0e0; color: #111111;
-    box-shadow: inset -1px -1px #a0a0a0, inset 1px 1px #f4f4f4;
+    border: 1px solid #8a9bab; border-radius: 3px;
+    background: linear-gradient(to bottom, #ffffff, #dfe7ee);
+    color: #16222c; box-shadow: none;
     font-size: 13px; padding: 5px 12px;
   }
-  button:hover { background: #e6e6e6; }
+  button:hover { background: linear-gradient(to bottom, #ffffff, #d2e0ec); }
   button:active, button.active {
-    border-color: #606060 #ffffff #ffffff #606060;
-    box-shadow: inset 1px 1px #a0a0a0;
-    background: #d4d4d4; color: #111111;
+    background: linear-gradient(to bottom, #c9d9e8, #e6eef5);
+    border-color: #6d8699; color: #16222c; box-shadow: inset 0 1px 3px rgba(60,90,120,0.25);
   }
-  .card, .work { background: #f0f0f0; border: 1px solid #b0b0b0; border-radius: 0; }
-  #toolBar { background: #e2e2e2; border-right: 1px solid #a0a0a0; }
-  body.light #toolBar { background: #e2e2e2; }
+  .card, .work { background: #f7f9fb; border: 1px solid #b8c4ce; border-radius: 0; }
+  #toolBar { background: #f2f5f8; border-right: 1px solid #b8c4ce; margin: 0; }
+  body.light #toolBar { background: #f2f5f8; }
   #toolBar button {
-    background: #e0e0e0; color: #111111; border: 2px solid;
-    border-color: #ffffff #606060 #606060 #ffffff; border-radius: 0;
-    box-shadow: inset -1px -1px #a0a0a0, inset 1px 1px #f4f4f4;
-    width: 56px; margin: 2px auto;
+    background: linear-gradient(to bottom, #ffffff, #dfe7ee);
+    color: #2c4252; border: 1px solid #8a9bab; border-radius: 3px;
+    box-shadow: none; width: 56px; margin: 2px auto;
   }
-  #toolBar button:hover { background: #e6e6e6; color: #111111; }
+  #toolBar button:hover { background: linear-gradient(to bottom, #ffffff, #d2e0ec); color: #16222c; }
   #toolBar button.active {
-    background: #d4d4d4; color: #111111;
-    border-color: #606060 #ffffff #ffffff #606060;
-    box-shadow: inset 1px 1px #a0a0a0;
+    background: linear-gradient(to bottom, #c9d9e8, #e6eef5);
+    color: #16222c; border-color: #6d8699;
+    box-shadow: inset 0 1px 3px rgba(60,90,120,0.25);
   }
   #toolBar button.active::before { display: none; }
-  #toolBar #exportBtn { background: #e0e0e0; color: #111111; width: 56px; }
-  #toolBar #exportBtn:hover { background: #e6e6e6; color: #111111; }
-  #toolBar .sep { background: #b0b0b0; }
+  #toolBar #exportBtn { width: 56px; }
+  #toolBar .sep { background: #c3d0da; }
   .label {
-    color: #111111; font-weight: bold; letter-spacing: 0;
-    background: #dcdcdc; border: 1px solid #b0b0b0;
-    padding: 3px 8px; margin: -12px -12px 10px;
+    color: #2c4252; font-weight: bold; letter-spacing: 0;
+    background: #e3ecf3; border: 1px solid #c3d0da;
+    padding: 3px 8px; margin: 0 0 8px;
   }
-  #board { border: 1px solid #808080; }
+  .history-label { margin-top: 12px; }
+  #board { border: 1px solid #8a9bab; }
   #hexInput {
-    background: #ffffff; color: #111111; border: 2px solid;
-    border-color: #a0a0a0 #ffffff #ffffff #a0a0a0; border-radius: 0;
-    font-family: "MS PGothic", sans-serif;
+    background: #ffffff; color: #16222c; border: 1px solid #8a9bab;
+    border-radius: 2px; font-family: "MS PGothic", sans-serif;
   }
-  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #a0a0a0; }
-  .save, #newBtn {
-    background: #e0e0e0; color: #111111; font-weight: bold;
-    border-color: #ffffff #606060 #606060 #ffffff;
-  }
-  .save:hover { background: #e6e6e6; }
-  .swatch { border: 1px solid #808080; }
-  .swatch.active { outline: 2px solid #111111; outline-offset: 1px; }
+  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #b8c4ce; }
+  .save, #newBtn { font-weight: bold; }
+  .swatch { border: 1px solid #8a9bab; }
+  .swatch.active { outline: 2px solid #4a7596; outline-offset: 1px; }
   #infoBar { max-width: 1200px; margin: 0 auto 8px; padding: 0 16px; }
   #infoBar .inner {
-    background: #ffffff; border: 1px solid #a0a0a0; color: #333333;
+    background: #fbfcfd; border: 1px solid #b8c4ce; color: #3c5262;
     padding: 6px 12px; display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px;
   }
-  #infoBar b { color: #111111; }
+  #infoBar b { color: #16222c; }
   #statusBar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    background: #e2e2e2; border-top: 1px solid #a0a0a0;
-    padding: 4px 10px; font-size: 12px; color: #333333;
+    background: #eef3f7; border-top: 1px solid #b8c4ce;
+    padding: 4px 10px; font-size: 12px; color: #3c5262;
     display: flex; gap: 16px;
   }
   #statusBar span {
-    border: 1px solid; border-color: #a0a0a0 #ffffff #ffffff #a0a0a0;
-    background: #ececec; padding: 2px 10px;
+    border: 1px solid #c3d0da; background: #ffffff; padding: 2px 10px;
   }
 </style>
 </head>

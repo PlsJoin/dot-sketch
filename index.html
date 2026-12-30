@@ -385,7 +385,6 @@
 <header>
   <h1 id="titleText">DotSketch</h1>
   <button id="renameBtn" hidden>名前を変更</button>
-  <button id="themeBtn">ライト</button>
   <div class="row" id="sizeRow" hidden>
     <button id="sizeBtn" title="大きさを指定 (S)">16×16</button>
   </div>
@@ -1015,14 +1014,9 @@
 
   function applyTheme() {
     document.body.classList.toggle("light", theme === "light");
-    document.getElementById("themeBtn").textContent = theme === "light" ? "ダーク" : "ライト";
     try { localStorage.setItem("dotsketch-theme", theme); } catch (e) {}
     if (currentId) render();
   }
-  document.getElementById("themeBtn").addEventListener("click", () => {
-    theme = theme === "light" ? "dark" : "light";
-    applyTheme();
-  });
   loadWorks();
   setColor(color, false);
   applyTheme();

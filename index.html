@@ -7,9 +7,9 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    --bg: #191a20; --panel: #23242d; --border: #34353f; --text: #e6e7eb;
-    --muted: #9a9cab; --btn: #2e2f3a; --btn-border: #3f404c; --btn-hover: #383945;
-    --check1: #2a2b34; --check2: #23242d; --disabled: #62636e;
+    --bg: #f4f4f5; --panel: #ffffff; --border: #d4d4d8; --text: #18181b;
+    --muted: #52525b; --btn: #ffffff; --btn-border: #d4d4d8; --btn-hover: #f4f4f5;
+    --check1: #ffffff; --check2: #e4e4e7; --disabled: #a1a1aa;
   }
   body.light {
     --bg: #f4f4f5; --panel: #ffffff; --border: #d4d4d8; --text: #18181b;
@@ -62,10 +62,10 @@
   .panel { display: flex; flex-direction: column; gap: 8px; }
   #toolBar {
     display: flex; flex-direction: column; gap: 2px;
-    background: #101116; border-right: 1px solid var(--border);
+    background: var(--panel); border-right: 1px solid var(--border);
     padding: 8px 0; align-self: stretch; margin: -16px 0 -16px -16px;
   }
-  body.light #toolBar { background: #ececef; }
+  
   #toolBar button {
     width: 64px; height: 56px; padding: 4px 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -73,13 +73,13 @@
     color: var(--muted); position: relative;
   }
   #toolBar button:hover { background: rgba(128,128,140,0.12); color: var(--text); }
-  #toolBar button.active { background: transparent; color: #3e90ff; }
+  #toolBar button.active { background: #18181b; color: #ffffff; }
   #toolBar button.active::before {
-    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #3e90ff;
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: #2563eb;
   }
   #toolBar .spacer { flex: 1; }
-  #toolBar #exportBtn { background: #3e90ff; color: #ffffff; margin: 0 6px; width: 52px; }
-  #toolBar #exportBtn:hover { background: #5aa2ff; color: #ffffff; }
+  #toolBar #exportBtn { background: #2563eb; color: #ffffff; margin: 2px auto; width: 56px; }
+  #toolBar #exportBtn:hover { background: #1d4ed8; color: #ffffff; }
   #toolBar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #toolBar .sep { height: 1px; background: var(--border); margin: 6px 12px; }
   .swatch-wrap { position: relative; aspect-ratio: 1; }
@@ -134,18 +134,18 @@
     cursor: pointer;
   }
   button:hover { background: var(--btn-hover); }
-  button.active { background: #3e90ff; color: #ffffff; border-color: #3e90ff; }
+  button.active { background: #18181b; color: #ffffff; border-color: #18181b; }
   button:disabled { color: var(--disabled); cursor: default; }
   button:disabled:hover { background: var(--btn); border-color: var(--btn-border); }
   .save {
-    background: #3e90ff;
+    background: #2563eb;
     color: #ffffff;
-    border-color: #3e90ff;
+    border-color: #2563eb;
     width: 100%;
     padding: 12px;
     font-weight: 700;
   }
-  .save:hover { border-color: #5aa2ff; background: #5aa2ff; }
+  .save:hover { border-color: #1d4ed8; background: #1d4ed8; }
   .sub-save { width: 100%; }
   .palette {
     display: grid;
@@ -159,7 +159,7 @@
     padding: 0;
     cursor: pointer;
   }
-  .swatch.active { outline: 2px solid #3e90ff; outline-offset: 1px; }
+  .swatch.active { outline: 2px solid #18181b; outline-offset: 1px; }
   .current { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   #currentSwatch {
     width: 32px; height: 32px;
@@ -179,7 +179,7 @@
   #homeView { max-width: 1200px; margin: 0 auto; padding: 0 16px 16px; }
   .home-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
   #newBtn {
-    background: #3e90ff; color: #ffffff; border-color: #3e90ff;
+    background: #2563eb; color: #ffffff; border-color: #2563eb;
     padding: 12px 20px; font-weight: 700;
   }
   #workGrid {
@@ -237,148 +237,60 @@
     .home-head { margin-bottom: 8px; }
   }
 
-  /* white, faint blue tint */
   body, body.light {
-    --bg: #ffffff; --panel: #f7f9fb; --border: #b8c4ce; --text: #16222c;
-    --muted: #5a6d7a; --btn: #eef3f7; --btn-border: #8a9bab; --btn-hover: #e2ecf3;
-    --check1: #ffffff; --check2: #e3e9ee; --disabled: #9db0bd;
-    font-family: "MS PGothic", "Yu Gothic", sans-serif;
-    font-size: 13px;
+    --bg: #1e1e1e; --panel: #252526; --border: #3c3c3c; --text: #cccccc;
+    --muted: #8a8a8a; --btn: #3c3c3c; --btn-border: #4a4a4a; --btn-hover: #454545;
+    --check1: #2a2a2a; --check2: #222222; --disabled: #666666;
+    font-family: "Segoe UI", "Yu Gothic", sans-serif; font-size: 13px; padding: 0;
   }
   header {
-    background: #eef3f7; color: #16222c; padding: 6px 10px;
-    border-bottom: 1px solid #b8c4ce; margin-bottom: 8px;
+    background: #3c3c3c; color: #cccccc; padding: 8px 16px; margin: 0;
+    border-bottom: 1px solid #2b2b2b;
   }
-  header h1 { font-size: 15px; font-weight: bold; }
+  header h1 { font-size: 14px; font-weight: 600; }
+  main, #homeView { max-width: none; padding: 12px 16px; }
   button {
-    border: 1px solid #8a9bab; border-radius: 3px;
-    background: linear-gradient(to bottom, #ffffff, #dfe7ee);
-    color: #16222c; box-shadow: none;
-    font-size: 13px; padding: 5px 12px;
+    background: #3c3c3c; color: #cccccc; border: 1px solid #4a4a4a;
+    border-radius: 2px; box-shadow: none; font-size: 13px; padding: 6px 12px;
   }
-  button:hover { background: linear-gradient(to bottom, #ffffff, #d2e0ec); }
-  button:active, button.active {
-    background: linear-gradient(to bottom, #c9d9e8, #e6eef5);
-    border-color: #6d8699; color: #16222c; box-shadow: inset 0 1px 3px rgba(60,90,120,0.25);
-  }
-  .card, .work { background: #f7f9fb; border: 1px solid #b8c4ce; border-radius: 0; }
-  #toolBar { background: #f2f5f8; border-right: 1px solid #b8c4ce; margin: 0; }
-  body.light #toolBar { background: #f2f5f8; }
+  button:hover { background: #454545; }
+  button:active, button.active { background: #0e639c; border-color: #0e639c; color: #ffffff; box-shadow: none; }
+  .card, .work { background: #252526; border: 1px solid #3c3c3c; border-radius: 0; }
+  #toolBar, body.light #toolBar { background: #2d2d2d; border-right: 1px solid #3c3c3c; }
   #toolBar button {
-    background: linear-gradient(to bottom, #ffffff, #dfe7ee);
-    color: #2c4252; border: 1px solid #8a9bab; border-radius: 3px;
-    box-shadow: none; width: 56px; margin: 2px auto;
+    background: transparent; color: #cccccc; border: 1px solid transparent;
+    border-radius: 2px; box-shadow: none;
   }
-  #toolBar button:hover { background: linear-gradient(to bottom, #ffffff, #d2e0ec); color: #16222c; }
-  #toolBar button.active {
-    background: linear-gradient(to bottom, #c9d9e8, #e6eef5);
-    color: #16222c; border-color: #6d8699;
-    box-shadow: inset 0 1px 3px rgba(60,90,120,0.25);
-  }
+  #toolBar button:hover { background: #3c3c3c; color: #ffffff; }
+  #toolBar button.active { background: #0e639c; color: #ffffff; border-color: #0e639c; box-shadow: none; }
   #toolBar button.active::before { display: none; }
-  #toolBar #exportBtn { width: 56px; }
-  #toolBar .sep { background: #c3d0da; }
+  #toolBar #exportBtn { background: #0e639c; color: #ffffff; border-color: #0e639c; }
+  #toolBar #exportBtn:hover { background: #1177bb; }
+  #toolBar .sep { background: #3c3c3c; }
   .label {
-    color: #2c4252; font-weight: bold; letter-spacing: 0;
-    background: #e3ecf3; border: 1px solid #c3d0da;
-    padding: 3px 8px; margin: 0 0 8px;
+    color: #8a8a8a; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    background: none; border: none; padding: 0; margin: 0 0 8px;
   }
   .history-label { margin-top: 12px; }
-  #board { border: 1px solid #8a9bab; }
+  #board { border: 1px solid #3c3c3c; }
   #hexInput {
-    background: #ffffff; color: #16222c; border: 1px solid #8a9bab;
-    border-radius: 2px; font-family: "MS PGothic", sans-serif;
+    background: #3c3c3c; color: #cccccc; border: 1px solid #4a4a4a;
+    border-radius: 2px; font-family: Consolas, monospace;
   }
-  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #b8c4ce; }
-  .save, #newBtn { font-weight: bold; }
-  .swatch { border: 1px solid #8a9bab; }
-  .swatch.active { outline: 2px solid #4a7596; outline-offset: 1px; }
-  #infoBar { max-width: 1200px; margin: 0 auto 8px; padding: 0 16px; }
-  #infoBar .inner {
-    background: #fbfcfd; border: 1px solid #b8c4ce; color: #3c5262;
-    padding: 6px 12px; display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px;
+  #svArea, #hueBar, #preview, .work canvas { border: 1px solid #3c3c3c; }
+  .save, #newBtn { background: #0e639c; border-color: #0e639c; color: #ffffff; font-weight: 600; }
+  .save:hover, #newBtn:hover { background: #1177bb; }
+  .swatch { border: 1px solid #3c3c3c; }
+  .swatch.active { outline: 2px solid #0e639c; outline-offset: 1px; }
+  @media (max-width: 720px) {
+    header { padding: 6px 10px; }
+    main, #homeView { padding: 6px 8px; }
+    #board { width: min(100%, 34dvh); }
+    #pickerWrap { max-width: 220px; }
+    #svArea { aspect-ratio: auto; height: 110px; }
+    .palette { grid-template-columns: repeat(12, 1fr); }
+    #toolBar button { height: 44px; }
   }
-  #infoBar b { color: #16222c; }
-  #statusBar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    background: #eef3f7; border-top: 1px solid #b8c4ce;
-    padding: 4px 10px; font-size: 12px; color: #3c5262;
-    display: flex; gap: 16px;
-  }
-  #statusBar span {
-    border: 1px solid #c3d0da; background: #ffffff; padding: 2px 10px;
-  }
-  button, #toolBar button, .save, #newBtn, #toolBar #exportBtn {
-    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
-    border-radius: 0; background: #d8d8d8; color: #111111;
-    box-shadow: inset -1px -1px #808080, inset 1px 1px #f0f0f0;
-  }
-  button:hover, #toolBar button:hover, .save:hover, #toolBar #exportBtn:hover {
-    background: #dedede; color: #111111;
-  }
-  button:active, button.active, #toolBar button.active {
-    border-color: #404040 #ffffff #ffffff #404040;
-    background: #c8c8c8; color: #111111;
-    box-shadow: inset 1px 1px #808080;
-  }
-  #toolBar button:active svg, #toolBar button:active span { transform: translate(1px, 1px); }
-  header { justify-content: flex-start; }
-  header #themeBtn { margin-left: auto; }
-  body, body.light {
-    --bg: #c8c8c8; --panel: #d4d4d4; --border: #909090; --text: #111111;
-    --muted: #444444; --btn: #d0d0d0; --btn-border: #808080; --btn-hover: #d8d8d8;
-    --check1: #ffffff; --check2: #cccccc; --disabled: #888888;
-  }
-  header { background: #bdbdbd; border-bottom: 1px solid #808080; }
-  .card, .work { background: #d4d4d4; border-color: #909090; }
-  #toolBar, body.light #toolBar { background: #c4c4c4; border-right: 1px solid #808080; }
-  #toolBar #exportBtn { margin: 2px auto; width: 56px; }
-  .label { background: #b8b8b8; border-color: #909090; color: #111111; }
-  #infoBar .inner { background: #e8e8e8; border-color: #909090; color: #222222; }
-  #statusBar { background: #c0c0c0; border-top: 1px solid #808080; color: #222222; }
-  #statusBar span { background: #d0d0d0; border-color: #909090 #ffffff #ffffff #909090; }
-  #board, #svArea, #hueBar, #preview, .work canvas { border-color: #808080; }
-  #hexInput { border-color: #808080 #ffffff #ffffff #808080; }
-  .swatch { border-color: #707070; }
-  .swatch.active { outline-color: #111111; }
-  body, body.light {
-    --bg: #808080; --panel: #c0c0c0; --border: #808080; --text: #000000;
-    --muted: #333333; --btn: #c0c0c0; --btn-border: #808080; --btn-hover: #c8c8c8;
-    --check1: #ffffff; --check2: #d0d0d0; --disabled: #808080;
-    font-size: 12px; padding: 8px;
-  }
-  header {
-    background: linear-gradient(to right, #000080, #1084d0);
-    color: #ffffff; padding: 4px 8px; margin: 0;
-    border: 2px solid; border-color: #dfdfdf #404040 #404040 #dfdfdf;
-    border-bottom: none;
-  }
-  header h1 { font-size: 13px; }
-  #winBtns { margin-left: auto; display: flex; gap: 2px; }
-  #winBtns button { width: 22px; height: 20px; padding: 0; font-size: 11px; line-height: 1; }
-  header #themeBtn { margin-left: 8px; }
-  #menuBar {
-    background: #c0c0c0; padding: 4px 10px; display: flex; gap: 18px;
-    border-left: 2px solid #dfdfdf; border-right: 2px solid #404040;
-    font-size: 12px; color: #000000;
-  }
-  main, #homeView, #infoBar {
-    background: #c0c0c0; max-width: none; margin: 0;
-    border-left: 2px solid #dfdfdf; border-right: 2px solid #404040;
-    padding: 8px;
-  }
-  #infoBar { padding-bottom: 0; }
-  main { border-bottom: 2px solid #404040; padding-bottom: 28px; }
-  #homeView { border-bottom: 2px solid #404040; }
-  .card, .work { background: #c0c0c0; border: 2px groove #ececec; }
-  #toolBar, body.light #toolBar { background: #c0c0c0; border-right: 2px groove #ececec; }
-  .label { background: #c0c0c0; border: none; color: #000080; padding: 2px 0; }
-  #infoBar .inner { background: #ffffe1; border: 1px solid #808080; }
-  #statusBar { background: #c0c0c0; border-top: 2px groove #ececec; color: #000000; }
-  #statusBar span { background: #c0c0c0; border-color: #808080 #ffffff #ffffff #808080; }
-  button, #toolBar button, .save, #newBtn, #toolBar #exportBtn { background: #c0c0c0; }
-  button:hover, #toolBar button:hover, .save:hover { background: #c8c8c8; }
-  button:active, button.active, #toolBar button.active { background: #b4b4b4; }
 </style>
 </head>
 <body>
@@ -388,9 +300,7 @@
   <div class="row" id="sizeRow" hidden>
     <button id="sizeBtn" title="大きさを指定 (S)">16×16</button>
   </div>
-  <span id="winBtns"><button type="button">＿</button><button type="button">□</button><button type="button">×</button></span>
 </header>
-<div id="menuBar"><span>ファイル(F)</span><span>編集(E)</span><span>表示(V)</span><span>ヘルプ(H)</span></div>
 <section id="homeView">
   <div class="home-head">
     <p class="hint">作品はこの端末に残ります。</p>
@@ -398,11 +308,6 @@
   </div>
   <div id="workGrid"></div>
 </section>
-<div id="infoBar" hidden><div class="inner">
-  <span>作品名 <b id="infoName">無題1</b></span>
-  <span>大きさ <b id="infoSize">16×16</b></span>
-  <span>保存先 <b>この端末</b></span>
-</div></div>
 <main id="editorView" hidden>
   <nav id="toolBar">
     <button data-tool="pen" class="active" title="ペン"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg><span>ペン</span></button>
@@ -508,7 +413,7 @@
     const cell = board.width / size;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#ffffff" : "#d8d8d8";
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2a2a" : "#222222";
         ctx.fillRect(x * cell, y * cell, cell, cell);
         const p = pixels[y * size + x];
         if (p) {
@@ -518,7 +423,7 @@
       }
     }
     if (gridOn) {
-      ctx.strokeStyle = "rgba(0,0,0,0.15)";
+      ctx.strokeStyle = "rgba(255,255,255,0.07)";
       ctx.lineWidth = 1;
       for (let i = 1; i < size; i++) {
         ctx.beginPath();
@@ -640,8 +545,6 @@
     document.getElementById("homeView").hidden = true;
     document.getElementById("editorView").hidden = false;
     document.getElementById("renameBtn").hidden = false;
-    document.getElementById("infoBar").hidden = false;
-    document.getElementById("infoName").textContent = work.name;
     document.getElementById("sizeRow").hidden = false;
     document.getElementById("titleText").textContent = work.name;
     document.body.classList.add("editor");
@@ -655,7 +558,6 @@
     document.getElementById("homeView").hidden = false;
     document.getElementById("editorView").hidden = true;
     document.getElementById("renameBtn").hidden = true;
-    document.getElementById("infoBar").hidden = true;
     document.getElementById("sizeRow").hidden = true;
     document.getElementById("titleText").textContent = "DotSketch";
     document.body.classList.remove("editor");
@@ -682,7 +584,6 @@
     if (next && next.trim()) {
       work.name = next.trim();
       document.getElementById("titleText").textContent = work.name;
-      document.getElementById("infoName").textContent = work.name;
       saveWorks();
     }
   }
@@ -784,8 +685,6 @@
   });
   function syncSizeButtons() {
     document.getElementById("sizeBtn").textContent = size + "×" + size;
-    document.getElementById("statusSize").textContent = size + "×" + size;
-    document.getElementById("infoSize").textContent = size + "×" + size;
   }
   function askSize() {
     const input = prompt("大きさ（4〜128）", String(size));
@@ -1022,6 +921,5 @@
   applyTheme();
   renderHome();
 </script>
-<footer id="statusBar"><span>準備完了</span><span id="statusSize">16×16</span></footer>
 </body>
 </html>

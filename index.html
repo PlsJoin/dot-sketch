@@ -291,6 +291,27 @@
     .palette { grid-template-columns: repeat(12, 1fr); }
     #toolBar button { height: 44px; }
   }
+  @media (max-width: 720px) {
+    body.editor { height: 100dvh; overflow: hidden; }
+    header { padding: 6px 10px; }
+    main {
+      height: calc(100dvh - 49px);
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding: 6px 8px;
+    }
+    main > .card { display: flex; align-items: center; justify-content: center; }
+    #board { width: min(100%, 44dvh); }
+    #toolBar { overflow: hidden; padding: 4px 0; }
+    #toolBar button { height: 42px; width: 52px; font-size: 9px; gap: 1px; }
+    #toolBar svg { width: 18px; height: 18px; }
+    #toolBar #exportBtn { width: 52px; }
+    .panel { gap: 6px; }
+    .panel .card { padding: 8px; }
+    #pickerWrap { max-width: none; }
+    #svArea { height: 76px; }
+    .current { margin-bottom: 6px !important; }
+    #hexInput { padding: 4px 8px; }
+  }
 </style>
 </head>
 <body>

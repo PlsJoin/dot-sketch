@@ -357,12 +357,20 @@
     #topTools button span { display: none; }
     #renameBtn { padding: 6px 8px; }
   }
+  @media (max-width: 720px) {
+    #toolBar button { height: 42px; font-size: 11px; }
+    #toolBar svg { width: 20px; height: 20px; }
+  }
+  @media (max-width: 720px) {
+    main { grid-template-columns: 60px 1fr; }
+    #toolBar button { width: 60px; white-space: nowrap; }
+    #toolBar #exportBtn { width: 60px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1 id="titleText">DotSketch</h1>
-  <button id="renameBtn" hidden>名前を変更</button>
   <div id="topTools" hidden>
     <button id="undoBtn" title="元に戻す"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h9a6 6 0 0 1 0 12h-3"/></svg><span>元に戻す</span></button>
     <button id="redoBtn" title="やり直す"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4"/><path d="M20 9h-9a6 6 0 0 0 0 12h3"/></svg><span>やり直す</span></button>
@@ -590,6 +598,18 @@
       const meta = document.createElement("div");
       meta.className = "work-meta";
       meta.textContent = work.size + "×" + work.size;
+      const ren = document.createElement("button");
+      ren.className = "work-del";
+      ren.textContent = "名前を変更";
+      ren.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = prompt("作品名", work.name);
+        if (next && next.trim()) {
+          work.name = next.trim();
+          saveWorks();
+          renderHome();
+        }
+      });
       const del = document.createElement("button");
       del.className = "work-del";
       del.textContent = "削除";
@@ -603,6 +623,7 @@
       card.appendChild(thumb);
       card.appendChild(name);
       card.appendChild(meta);
+      card.appendChild(ren);
       card.appendChild(del);
       card.addEventListener("click", () => openWork(work.id));
       grid.appendChild(card);
@@ -618,7 +639,6 @@
     redoStack = [];
     document.getElementById("homeView").hidden = true;
     document.getElementById("editorView").hidden = false;
-    document.getElementById("renameBtn").hidden = false;
     document.getElementById("topTools").hidden = false;
     try { localStorage.setItem("dotsketch-open", id); } catch (e) {}
     document.getElementById("sizeRow").hidden = false;
@@ -633,7 +653,6 @@
     currentId = null;
     document.getElementById("homeView").hidden = false;
     document.getElementById("editorView").hidden = true;
-    document.getElementById("renameBtn").hidden = true;
     document.getElementById("topTools").hidden = true;
     try { localStorage.removeItem("dotsketch-open"); } catch (e) {}
     document.getElementById("sizeRow").hidden = true;
@@ -666,7 +685,6 @@
     }
   }
   document.getElementById("titleText").addEventListener("click", renameWork);
-  document.getElementById("renameBtn").addEventListener("click", renameWork);
   function cellFromEvent(e) {
     const rect = board.getBoundingClientRect();
     const x = Math.floor((e.clientX - rect.left) / rect.width * size);

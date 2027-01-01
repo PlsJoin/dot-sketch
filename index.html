@@ -426,6 +426,26 @@
   @media (max-width: 720px) {
     .panel { border-top: none; }
   }
+  @media (max-width: 720px) {
+    #topTools button { padding: 8px 7px; }
+    #topTools svg { width: 18px; height: 18px; }
+  }
+  .home-title { font-size: 20px; font-weight: 700; color: #ffffff; }
+  .home-sub { font-size: 12px; color: #9d9d9d; margin-top: 2px; }
+  #newBtn {
+    background: #0e639c; color: #ffffff; border: none;
+    padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  #workGrid { gap: 12px; }
+  .work { padding: 10px; cursor: pointer; }
+  .work:active { border-color: #0e639c; }
+  .work canvas { width: 100%; aspect-ratio: 1; display: block; }
+  .work-name { font-size: 15px; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .work-meta { font-size: 12px; color: #9d9d9d; }
+  .work-del { margin-top: 10px; margin-right: 6px; padding: 6px 12px; font-size: 12px; }
+  @media (max-width: 720px) {
+    #workGrid { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -434,6 +454,10 @@
   <div id="topTools" hidden>
     <button id="undoBtn" title="元に戻す"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h9a6 6 0 0 1 0 12h-3"/></svg><span>元に戻す</span></button>
     <button id="redoBtn" title="やり直す"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4"/><path d="M20 9h-9a6 6 0 0 0 0 12h3"/></svg><span>やり直す</span></button>
+    <button id="rotateLeftBtn" title="左に90度回転"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 6"/><path d="M4 4v6h6"/></svg><span>左回転</span></button>
+    <button id="rotateRightBtn" title="右に90度回転"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 6"/><path d="M20 4v6h-6"/></svg><span>右回転</span></button>
+    <button id="flipHBtn" title="左右反転"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/></svg><span>左右反転</span></button>
+    <button id="flipVBtn" title="上下反転"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8l5-4 5 4"/><path d="M7 16l5 4 5-4"/></svg><span>上下反転</span></button>
     <button id="clearBtn" title="全部消す"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg><span>全部消す</span></button>
   </div>
   <div class="row" id="sizeRow" hidden>
@@ -442,7 +466,10 @@
 </header>
 <section id="homeView">
   <div class="home-head">
-    <p class="hint">作品はこの端末に残ります。</p>
+    <div>
+      <div class="home-title">作品</div>
+      <div class="home-sub" id="workCount"></div>
+    </div>
     <button id="newBtn">＋ 新規作成</button>
   </div>
   <div id="workGrid"></div>
@@ -641,6 +668,8 @@
   }
   function renderHome() {
     const grid = document.getElementById("workGrid");
+    document.getElementById("workCount").textContent =
+      works.length + "作品・この端末に保存";
     grid.innerHTML = "";
     if (works.length === 0) {
       const p = document.createElement("p");
@@ -667,7 +696,10 @@
       name.textContent = work.name;
       const meta = document.createElement("div");
       meta.className = "work-meta";
-      meta.textContent = work.size + "×" + work.size;
+      const d = new Date(work.updatedAt || Date.now());
+      meta.textContent = work.size + "×" + work.size + "・" +
+        (d.getMonth() + 1) + "/" + d.getDate() + " " +
+        String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
       const ren = document.createElement("button");
       ren.className = "work-del";
       ren.textContent = "名前を変更";
@@ -1026,6 +1058,31 @@
     pixels = new Array(size * size).fill(null);
     render();
     saveLocal();
+  });
+  function transformPixels(fn) {
+    pushUndo();
+    const next = new Array(size * size).fill(null);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const t = fn(x, y);
+        next[t[1] * size + t[0]] = pixels[y * size + x];
+      }
+    }
+    pixels = next;
+    render();
+    saveLocal();
+  }
+  document.getElementById("rotateRightBtn").addEventListener("click", () => {
+    transformPixels((x, y) => [size - 1 - y, x]);
+  });
+  document.getElementById("rotateLeftBtn").addEventListener("click", () => {
+    transformPixels((x, y) => [y, size - 1 - x]);
+  });
+  document.getElementById("flipHBtn").addEventListener("click", () => {
+    transformPixels((x, y) => [size - 1 - x, y]);
+  });
+  document.getElementById("flipVBtn").addEventListener("click", () => {
+    transformPixels((x, y) => [x, size - 1 - y]);
   });
   document.getElementById("gridBtn").addEventListener("click", (e) => {
     gridOn = !gridOn;

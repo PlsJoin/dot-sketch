@@ -484,6 +484,10 @@
     #board { width: min(100%, calc(100dvh - 330px)); }
   }
   header { padding-top: calc(6px + env(safe-area-inset-top)); }
+  @media (max-width: 720px) {
+    html, body { position: fixed; inset: 0; overflow: hidden; }
+    header { margin-top: env(safe-area-inset-top); }
+  }
 </style>
 </head>
 <body>

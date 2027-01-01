@@ -366,6 +366,28 @@
     #toolBar button { width: 60px; white-space: nowrap; }
     #toolBar #exportBtn { width: 60px; }
   }
+  #renameDialog {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center; z-index: 50;
+  }
+  #renameDialog[hidden] { display: none; }
+  .rename-box {
+    background: #252526; border: 1px solid #3c3c3c; padding: 16px;
+    width: min(320px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 12px;
+  }
+  .rename-title { font-size: 14px; font-weight: 600; color: #cccccc; }
+  #renameInput {
+    background: #3c3c3c; color: #ffffff; border: 1px solid #4a4a4a;
+    padding: 10px; font-size: 16px; border-radius: 2px;
+  }
+  .rename-row { display: flex; gap: 8px; justify-content: flex-end; }
+  .rename-row button { padding: 8px 16px; }
+  #topTools button { padding: 10px 14px; }
+  #topTools svg { width: 20px; height: 20px; }
+  #homeBtn { border-top: 1px solid #3c3c3c; }
+  @media (max-width: 720px) {
+    .palette { max-height: 56px; overflow: hidden; }
+  }
 </style>
 </head>
 <body>
@@ -398,7 +420,7 @@
     <button id="gridBtn" class="active" title="マス目"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg><span>マス目</span></button>
     <button id="mirrorBtn" title="左右対称"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="3 3"/><path d="M9 7L4 12l5 5z"/><path d="M15 7l5 5-5 5z"/></svg><span>左右対称</span></button>
     <div class="spacer"></div>
-    <button id="homeBtn" title="ホーム"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>ホーム</span></button>
+    <button id="homeBtn" title="ホーム"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>ホームへ</span></button>
     <button id="exportBtn" title="PNGで保存"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span>出力</span></button>
   </nav>
   <div class="card">
@@ -435,6 +457,16 @@
     </div>
   </div>
 </main>
+<div id="renameDialog" hidden>
+  <div class="rename-box">
+    <div class="rename-title">名前を変更</div>
+    <input id="renameInput" type="text" maxlength="40">
+    <div class="rename-row">
+      <button id="renameCancel">キャンセル</button>
+      <button id="renameSave" class="save">保存</button>
+    </div>
+  </div>
+</div>
 <script>
   const PRESET = [
     "#000000", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#ffffff", "#7c2d12", "#b45309",
@@ -603,12 +635,7 @@
       ren.textContent = "名前を変更";
       ren.addEventListener("click", (e) => {
         e.stopPropagation();
-        const next = prompt("作品名", work.name);
-        if (next && next.trim()) {
-          work.name = next.trim();
-          saveWorks();
-          renderHome();
-        }
+        openRename(work, () => renderHome());
       });
       const del = document.createElement("button");
       del.className = "work-del";
@@ -674,15 +701,44 @@
   });
   document.getElementById("homeBtn").addEventListener("click", goHome);
   document.getElementById("exportBtn").addEventListener("click", () => document.getElementById("saveBtn").click());
+  let renameTarget = null;
+  let renameDone = null;
+  function openRename(work, done) {
+    renameTarget = work;
+    renameDone = done || null;
+    const input = document.getElementById("renameInput");
+    input.value = work.name;
+    document.getElementById("renameDialog").hidden = false;
+    input.focus();
+    input.select();
+  }
+  function closeRename(save) {
+    const input = document.getElementById("renameInput");
+    if (save && renameTarget && input.value.trim()) {
+      renameTarget.name = input.value.trim();
+      if (renameTarget.id === currentId) {
+        document.getElementById("titleText").textContent = renameTarget.name;
+      }
+      saveWorks();
+      if (renameDone) renameDone();
+    }
+    renameTarget = null;
+    renameDone = null;
+    document.getElementById("renameDialog").hidden = true;
+  }
+  document.getElementById("renameSave").addEventListener("click", () => closeRename(true));
+  document.getElementById("renameCancel").addEventListener("click", () => closeRename(false));
+  document.getElementById("renameDialog").addEventListener("click", (e) => {
+    if (e.target.id === "renameDialog") closeRename(false);
+  });
+  document.getElementById("renameInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") closeRename(true);
+    if (e.key === "Escape") closeRename(false);
+  });
   function renameWork() {
     const work = works.find((w) => w.id === currentId);
     if (!work) return;
-    const next = prompt("作品名", work.name);
-    if (next && next.trim()) {
-      work.name = next.trim();
-      document.getElementById("titleText").textContent = work.name;
-      saveWorks();
-    }
+    openRename(work);
   }
   document.getElementById("titleText").addEventListener("click", renameWork);
   function cellFromEvent(e) {

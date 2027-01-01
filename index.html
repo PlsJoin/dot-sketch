@@ -473,6 +473,14 @@
   @media (max-width: 720px) {
     #workGrid { grid-template-columns: repeat(2, 1fr); }
   }
+  header { background: #2d2d2d; }
+  @media (max-width: 720px) {
+    body.editor { height: 100dvh; }
+    main { height: calc(100dvh - 55px - env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+    #svArea, #hueBar { height: 88px; }
+    .palette { max-height: 28px; }
+    #board { width: min(100%, calc(100dvh - 330px)); }
+  }
 </style>
 </head>
 <body>

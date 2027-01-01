@@ -6,6 +6,30 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e1e1e">
+<script>
+(function () {
+  var pat = ["................","................","..........XX....",".........XWWX...","........XWWWX...",".......XWWX.....","......XWWX......",".....XWWX.......","....XWWX........","...XWWX.........","..XWWX..........","..XWX...........","..XX............","................","................","................"];
+  var c = document.createElement("canvas");
+  c.width = 180; c.height = 180;
+  var g = c.getContext("2d");
+  g.fillStyle = "#1e1e1e";
+  g.fillRect(0, 0, 180, 180);
+  var cell = 180 / 16;
+  for (var y = 0; y < 16; y++) {
+    for (var x = 0; x < 16; x++) {
+      var ch = pat[y][x];
+      if (ch === "X") g.fillStyle = "#0e639c";
+      else if (ch === "W") g.fillStyle = "#ffffff";
+      else continue;
+      g.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+  var link = document.createElement("link");
+  link.rel = "apple-touch-icon";
+  link.href = c.toDataURL("image/png");
+  document.head.appendChild(link);
+})();
+</script>
 <title>DotSketch</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }

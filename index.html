@@ -413,6 +413,16 @@
     #toolBar { padding-bottom: 0; }
     #toolBar #exportBtn { margin: 0; }
   }
+
+  @media (max-width: 720px) {
+    main { padding-bottom: 0; height: calc(100dvh - 55px); box-sizing: border-box; }
+    #toolBar { margin-bottom: -6px; height: calc(100% + 6px); }
+    #toolBar button { min-height: 0; overflow: hidden; }
+    .panel { margin-bottom: 0; }
+    main > .card { height: 100%; min-height: 0; align-items: center; }
+    .canvas-wrap { width: 100%; }
+    #board { width: min(100%, calc(100dvh - 280px)); }
+  }
 </style>
 </head>
 <body>

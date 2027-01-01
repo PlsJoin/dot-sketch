@@ -2,9 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#1e1e1e">
 <script>
 (function () {
@@ -481,6 +483,7 @@
     .palette { max-height: 28px; }
     #board { width: min(100%, calc(100dvh - 330px)); }
   }
+  header { padding-top: calc(6px + env(safe-area-inset-top)); }
 </style>
 </head>
 <body>

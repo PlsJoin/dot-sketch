@@ -1374,8 +1374,12 @@
     const img = new Image();
     img.onload = () => {
       pushUndo();
-      const sw = Math.min(canvasW, 1024);
-      const sh = Math.min(canvasH, 1024);
+      let sw = Math.min(canvasW, 512);
+      let sh = Math.min(canvasH, 512);
+      while (sw * sh > 65536) {
+        if (sw >= sh) sw = Math.floor(sw / 2);
+        else sh = Math.floor(sh / 2);
+      }
       const tmp = document.createElement("canvas");
       tmp.width = sw;
       tmp.height = sh;

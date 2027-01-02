@@ -1376,7 +1376,7 @@
       pushUndo();
       let sw = Math.min(canvasW, 512);
       let sh = Math.min(canvasH, 512);
-      while (sw * sh > 65536) {
+      while (sw * sh > 262144) {
         if (sw >= sh) sw = Math.floor(sw / 2);
         else sh = Math.floor(sh / 2);
       }

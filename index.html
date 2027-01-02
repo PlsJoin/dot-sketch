@@ -769,7 +769,7 @@
       const y = Math.floor(i / canvasW);
       if (x >= canvasW || y >= canvasH) continue;
       ctx.fillStyle = col;
-      ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, 1), Math.max(cellH, 1));
+      ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, board.width / 256), Math.max(cellH, board.height / 256));
     }
     if (gridOn && cellW >= 4 && cellH >= 4) {
       ctx.strokeStyle = "rgba(255,255,255,0.07)";
@@ -1005,7 +1005,7 @@
     const p = pixels.get(y * canvasW + x);
     if (p) {
       ctx.fillStyle = p;
-      ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, 1), Math.max(cellH, 1));
+      ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, board.width / 256), Math.max(cellH, board.height / 256));
     }
     if (gridOn && cellW >= 4 && cellH >= 4) {
       ctx.strokeStyle = "rgba(255,255,255,0.07)";

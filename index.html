@@ -802,7 +802,8 @@
       localStorage.setItem("dotsketch-color", color);
     } catch (e) {}
   }
-  function saveLocal() {
+  let saveTimer = null;
+  function saveLocalNow() {
     const work = works.find((w) => w.id === currentId);
     if (work) {
       work.size = canvasW;
@@ -813,6 +814,12 @@
     }
     saveWorks();
   }
+  function saveLocal() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveLocalNow, 800);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveLocalNow(); });
+  window.addEventListener("pagehide", saveLocalNow);
   function loadWorks() {
     try {
       const raw = localStorage.getItem("dotsketch-works");
@@ -1085,7 +1092,6 @@
     } else {
       paintCell(cell.x, cell.y);
     }
-    saveLocal();
   });
   board.addEventListener("pointermove", (e) => {
     if (!drawing) return;
@@ -1098,7 +1104,6 @@
     if (!drawing) return;
     drawing = false;
     lastCell = null;
-    render();
     saveLocal();
   }
   board.addEventListener("pointerup", endDraw);

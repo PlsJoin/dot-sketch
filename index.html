@@ -625,9 +625,9 @@
       <button data-size="128">128×128</button>
     </div>
     <div class="size-inputs">
-      <input id="sizeInputW" type="number" min="1" max="512" inputmode="numeric" aria-label="横">
+      <input id="sizeInputW" type="number" min="1" max="9999" inputmode="numeric" aria-label="横">
       <span>×</span>
-      <input id="sizeInputH" type="number" min="1" max="512" inputmode="numeric" aria-label="縦">
+      <input id="sizeInputH" type="number" min="1" max="9999" inputmode="numeric" aria-label="縦">
     </div>
     <div class="rename-row">
       <button id="sizeCancel">キャンセル</button>
@@ -1093,8 +1093,9 @@
     document.getElementById("sizeDialog").hidden = false;
   }
   function applySize(nextW, nextH) {
-    if (!Number.isFinite(nextW) || !Number.isFinite(nextH) ||
-        nextW < 1 || nextW > 512 || nextH < 1 || nextH > 512) return;
+    if (!Number.isFinite(nextW) || !Number.isFinite(nextH)) return;
+    nextW = Math.min(9999, Math.max(1, nextW));
+    nextH = Math.min(9999, Math.max(1, nextH));
     document.getElementById("sizeDialog").hidden = true;
     if (nextW === canvasW && nextH === canvasH) return;
     pushUndo();

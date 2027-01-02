@@ -1399,7 +1399,7 @@
           const x1 = Math.max(x0 + 1, Math.floor((sx + 1) * canvasW / sw));
           const y0 = Math.floor(sy * canvasH / sh);
           const y1 = Math.max(y0 + 1, Math.floor((sy + 1) * canvasH / sh));
-          if ((x1 - x0) * (y1 - y0) > 4096) {
+          if ((x1 - x0) * (y1 - y0) > 1) {
             pixels.set(y0 * canvasW + x0, "#" + hex);
           } else {
             for (let y = y0; y < y1; y++) {

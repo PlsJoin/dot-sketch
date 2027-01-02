@@ -653,7 +653,25 @@
   ];
   let canvasW = 16;
   let canvasH = 16;
-  let pixels = new Array(canvasW * canvasH).fill(null);
+  // 疎な持ち方: index -> color の Map。9999x9999 でも塗った分だけ持つ
+  let pixels = new Map();
+  function sparseFromStored(stored) {
+    // 保存形式 [[index,color],...] と旧形式 (null混じり通常配列) の両対応
+    const out = [];
+    if (!Array.isArray(stored)) return out;
+    if (stored.length && Array.isArray(stored[0])) {
+      for (const pair of stored) {
+        if (Array.isArray(pair) && Number.isInteger(pair[0]) && pair[0] >= 0 && typeof pair[1] === "string") {
+          out.push([pair[0], pair[1]]);
+        }
+      }
+    } else {
+      for (let i = 0; i < stored.length; i++) {
+        if (typeof stored[i] === "string") out.push([i, stored[i]]);
+      }
+    }
+    return out;
+  }
   function workDims(work) {
     const w = Number.isInteger(work.width) ? work.width : work.size;
     const h = Number.isInteger(work.height) ? work.height : work.size;
@@ -688,7 +706,7 @@
   const pctx = preview.getContext("2d");
 
   function snapshot() {
-    return { width: canvasW, height: canvasH, pixels: pixels.slice() };
+    return { width: canvasW, height: canvasH, pixels: new Map(pixels) };
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -699,7 +717,7 @@
   function restore(snap) {
     canvasW = snap.width;
     canvasH = snap.height;
-    pixels = snap.pixels.slice();
+    pixels = new Map(snap.pixels);
     syncSizeButtons();
     render();
     saveLocal();
@@ -709,70 +727,73 @@
     document.getElementById("redoBtn").disabled = redoStack.length === 0;
   }
   function syncBoardSize() {
-    const scale = Math.max(1, Math.floor(1024 / Math.max(canvasW, canvasH)));
-    const bw = canvasW * scale;
-    const bh = canvasH * scale;
+    const maxSide = Math.max(canvasW, canvasH);
+    let bw, bh;
+    if (maxSide <= 1024) {
+      const scale = Math.max(1, Math.floor(1024 / maxSide));
+      bw = canvasW * scale;
+      bh = canvasH * scale;
+    } else {
+      const scale = 1024 / maxSide;
+      bw = Math.max(1, Math.round(canvasW * scale));
+      bh = Math.max(1, Math.round(canvasH * scale));
+    }
     if (board.width !== bw) board.width = bw;
     if (board.height !== bh) board.height = bh;
     board.style.setProperty("--bw", canvasW);
     board.style.setProperty("--bh", canvasH);
   }
   function render() {
-    if (canvasW * canvasH > 262144) {
-      ctx.fillStyle = "#252525";
-      ctx.fillRect(0, 0, board.width, board.height);
-      const cell = board.width / canvasW;
-      const cellH = board.height / canvasH;
-      for (let i = 0; i < pixels.length; i++) {
-        const p = pixels[i];
-        if (!p) continue;
-        ctx.fillStyle = p;
-        ctx.fillRect((i % canvasW) * cell, Math.floor(i / canvasW) * cellH, Math.max(cell, 1), Math.max(cellH, 1));
-      }
-      pctx.clearRect(0, 0, 128, 128);
-      return;
-    }
     syncBoardSize();
-    const cell = board.width / canvasW;
-    for (let y = 0; y < canvasH; y++) {
-      for (let x = 0; x < canvasW; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2a2a" : "#222222";
-        ctx.fillRect(x * cell, y * cell, cell, cell);
-        const p = pixels[y * canvasW + x];
-        if (p) {
-          ctx.fillStyle = p;
-          ctx.fillRect(x * cell, y * cell, cell, cell);
-        }
-      }
+    const cellW = board.width / canvasW;
+    const cellH = board.height / canvasH;
+    // 市松模様はパターンで一括描画 (全マス走査しない)
+    if (cellW >= 2 && cellH >= 2) {
+      const pat = document.createElement("canvas");
+      pat.width = Math.max(2, Math.round(cellW * 2));
+      pat.height = Math.max(2, Math.round(cellH * 2));
+      const pg = pat.getContext("2d");
+      pg.fillStyle = "#2a2a2a";
+      pg.fillRect(0, 0, pat.width, pat.height);
+      pg.fillStyle = "#222222";
+      pg.fillRect(pat.width / 2, 0, pat.width / 2, pat.height / 2);
+      pg.fillRect(0, pat.height / 2, pat.width / 2, pat.height / 2);
+      ctx.fillStyle = ctx.createPattern(pat, "repeat");
+    } else {
+      ctx.fillStyle = "#252525";
     }
-    if (gridOn) {
+    ctx.fillRect(0, 0, board.width, board.height);
+    // 塗られたマスだけ描く
+    for (const [i, col] of pixels) {
+      const x = i % canvasW;
+      const y = Math.floor(i / canvasW);
+      if (x >= canvasW || y >= canvasH) continue;
+      ctx.fillStyle = col;
+      ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, 1), Math.max(cellH, 1));
+    }
+    if (gridOn && cellW >= 4 && cellH >= 4) {
       ctx.strokeStyle = "rgba(255,255,255,0.07)";
       ctx.lineWidth = 1;
+      ctx.beginPath();
       for (let i = 1; i < canvasW; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * cell, 0);
-        ctx.lineTo(i * cell, board.height);
-        ctx.stroke();
+        ctx.moveTo(i * cellW, 0);
+        ctx.lineTo(i * cellW, board.height);
       }
       for (let i = 1; i < canvasH; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, i * cell);
-        ctx.lineTo(board.width, i * cell);
-        ctx.stroke();
+        ctx.moveTo(0, i * cellH);
+        ctx.lineTo(board.width, i * cellH);
       }
+      ctx.stroke();
     }
     pctx.clearRect(0, 0, 128, 128);
     const pcell = Math.min(128 / canvasW, 128 / canvasH);
     const pox = (128 - pcell * canvasW) / 2;
     const poy = (128 - pcell * canvasH) / 2;
-    for (let y = 0; y < canvasH; y++) {
-      for (let x = 0; x < canvasW; x++) {
-        const p = pixels[y * canvasW + x];
-        if (p) {
-          pctx.fillStyle = p;
-          pctx.fillRect(pox + x * pcell, poy + y * pcell, pcell, pcell);
-        }
-      }
+    for (const [i, col] of pixels) {
+      const x = i % canvasW;
+      const y = Math.floor(i / canvasW);
+      pctx.fillStyle = col;
+      pctx.fillRect(pox + x * pcell, poy + y * pcell, Math.max(pcell, 1), Math.max(pcell, 1));
     }
   }
   function saveWorks() {
@@ -787,7 +808,7 @@
       work.size = canvasW;
       work.width = canvasW;
       work.height = canvasH;
-      work.pixels = pixels.slice();
+      work.pixels = Array.from(pixels);
       work.updatedAt = Date.now();
     }
     saveWorks();
@@ -803,13 +824,14 @@
     works.forEach((w) => {
       const m = /^作品(\d+)$/.exec(w.name || "");
       if (m) w.name = "無題" + m[1];
+      w.pixels = sparseFromStored(w.pixels);
     });
     if (works.length === 0) {
       try {
         const old = JSON.parse(localStorage.getItem("dot-app") || "null");
         if (old && Number.isInteger(old.size) && old.size >= 1 && old.size <= 512 && Array.isArray(old.pixels)
             && old.pixels.length === old.size * old.size && old.pixels.some((px) => px)) {
-          works = [{ id: "w" + Date.now(), name: "無題1", size: old.size, width: old.size, height: old.size, pixels: old.pixels, updatedAt: Date.now() }];
+          works = [{ id: "w" + Date.now(), name: "無題1", size: old.size, width: old.size, height: old.size, pixels: sparseFromStored(old.pixels), updatedAt: Date.now() }];
           if (typeof old.color === "string") color = old.color;
           saveWorks();
         }
@@ -839,11 +861,10 @@
       const cell = Math.min(128 / dims.w, 128 / dims.h);
       const ox = (128 - cell * dims.w) / 2;
       const oy = (128 - cell * dims.h) / 2;
-      work.pixels.forEach((px, i) => {
-        if (!px) return;
+      for (const [i, px] of sparseFromStored(work.pixels)) {
         tctx.fillStyle = px;
-        tctx.fillRect(ox + (i % dims.w) * cell, oy + Math.floor(i / dims.w) * cell, cell, cell);
-      });
+        tctx.fillRect(ox + (i % dims.w) * cell, oy + Math.floor(i / dims.w) * cell, Math.max(cell, 1), Math.max(cell, 1));
+      }
       const name = document.createElement("div");
       name.className = "work-name";
       name.textContent = work.name;
@@ -886,11 +907,8 @@
     const dims = workDims(work);
     canvasW = dims.w;
     canvasH = dims.h;
-    pixels = work.pixels.slice();
-    if (pixels.length !== canvasW * canvasH) {
-      pixels = pixels.slice(0, canvasW * canvasH);
-      while (pixels.length < canvasW * canvasH) pixels.push(null);
-    }
+    pixels = new Map(sparseFromStored(work.pixels).filter(
+      ([i]) => i < canvasW * canvasH));
     undoStack = [];
     redoStack = [];
     document.getElementById("homeView").hidden = true;
@@ -923,7 +941,7 @@
       size: 16,
       width: 16,
       height: 16,
-      pixels: new Array(16 * 16).fill(null),
+      pixels: [],
       updatedAt: Date.now()
     };
     works.push(work);
@@ -980,33 +998,32 @@
     return { x: x, y: y };
   }
   function drawCell(x, y) {
-    const cell = board.width / canvasW;
-    ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2a2a" : "#222222";
-    ctx.fillRect(x * cell, y * cell, cell, cell);
-    const p = pixels[y * canvasW + x];
+    const cellW = board.width / canvasW;
+    const cellH = board.height / canvasH;
+    ctx.fillStyle = cellW >= 2 ? ((x + y) % 2 === 0 ? "#2a2a2a" : "#222222") : "#252525";
+    ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, 1), Math.max(cellH, 1));
+    const p = pixels.get(y * canvasW + x);
     if (p) {
       ctx.fillStyle = p;
-      ctx.fillRect(x * cell, y * cell, cell, cell);
+      ctx.fillRect(x * cellW, y * cellH, Math.max(cellW, 1), Math.max(cellH, 1));
     }
-    if (gridOn) {
+    if (gridOn && cellW >= 4 && cellH >= 4) {
       ctx.strokeStyle = "rgba(255,255,255,0.07)";
       ctx.lineWidth = 1;
-      ctx.strokeRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
+      ctx.strokeRect(x * cellW + 0.5, y * cellH + 0.5, cellW - 1, cellH - 1);
     }
   }
   function paintCell(x, y) {
     const value = tool === "eraser" ? null : color;
-    if (pixels[y * canvasW + x] !== value) {
-      pixels[y * canvasW + x] = value;
-      drawCell(x, y);
-    }
-    if (mirrorOn) {
-      const mx = canvasW - 1 - x;
-      if (pixels[y * canvasW + mx] !== value) {
-        pixels[y * canvasW + mx] = value;
-        drawCell(mx, y);
+    const setOne = (cx) => {
+      const i = y * canvasW + cx;
+      if ((pixels.get(i) || null) !== value) {
+        if (value) pixels.set(i, value); else pixels.delete(i);
+        drawCell(cx, y);
       }
-    }
+    };
+    setOne(x);
+    if (mirrorOn) setOne(canvasW - 1 - x);
   }
   function paintLine(from, to) {
     const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), 1);
@@ -1017,37 +1034,43 @@
     }
   }
   function floodFill(startX, startY) {
-    const target = pixels[startY * canvasW + startX];
-    if (target === color) return;
-    const stack = [[startX, startY]];
-    while (stack.length) {
-      const [x, y] = stack.pop();
-      if (x < 0 || y < 0 || x >= canvasW || y >= canvasH) continue;
-      if (pixels[y * canvasW + x] !== target) continue;
-      pixels[y * canvasW + x] = color;
-      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-    }
-    if (mirrorOn) {
-      const mx = canvasW - 1 - startX;
-      const mTarget = pixels[startY * canvasW + mx];
-      if (mTarget !== color) {
-        const mStack = [[mx, startY]];
-        while (mStack.length) {
-          const [x, y] = mStack.pop();
-          if (x < 0 || y < 0 || x >= canvasW || y >= canvasH) continue;
-          if (pixels[y * canvasW + x] !== mTarget) continue;
-          pixels[y * canvasW + x] = color;
-          mStack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    const CAP = 200000; // 巨大領域でも落ちないよう上限
+    let filled = 0;
+    const fillFrom = (sx, sy) => {
+      const target = pixels.get(sy * canvasW + sx) || null;
+      if (target === color) return;
+      const stack = [[sx, sy]];
+      while (stack.length && filled < CAP) {
+        const [x0, y] = stack.pop();
+        if (y < 0 || y >= canvasH) continue;
+        // 左へ伸ばす
+        let x = x0;
+        while (x >= 0 && (pixels.get(y * canvasW + x) || null) === target) x--;
+        x++;
+        let spanUp = false;
+        let spanDown = false;
+        while (x < canvasW && (pixels.get(y * canvasW + x) || null) === target && filled < CAP) {
+          pixels.set(y * canvasW + x, color);
+          filled++;
+          const up = y > 0 && (pixels.get((y - 1) * canvasW + x) || null) === target;
+          const down = y < canvasH - 1 && (pixels.get((y + 1) * canvasW + x) || null) === target;
+          if (up && !spanUp) { stack.push([x, y - 1]); spanUp = true; }
+          else if (!up) spanUp = false;
+          if (down && !spanDown) { stack.push([x, y + 1]); spanDown = true; }
+          else if (!down) spanDown = false;
+          x++;
         }
       }
-    }
+    };
+    fillFrom(startX, startY);
+    if (mirrorOn) fillFrom(canvasW - 1 - startX, startY);
   }
   board.addEventListener("pointerdown", (e) => {
     const cell = cellFromEvent(e);
     if (!cell) return;
     board.setPointerCapture(e.pointerId);
     if (tool === "picker") {
-      const p = pixels[cell.y * canvasW + cell.x];
+      const p = pixels.get(cell.y * canvasW + cell.x);
       if (p) setColor(p);
       setTool("pen");
       return;
@@ -1113,13 +1136,11 @@
     document.getElementById("sizeDialog").hidden = true;
     if (nextW === canvasW && nextH === canvasH) return;
     pushUndo();
-    const nextPixels = new Array(nextW * nextH).fill(null);
-    const copyW = Math.min(canvasW, nextW);
-    const copyH = Math.min(canvasH, nextH);
-    for (let y = 0; y < copyH; y++) {
-      for (let x = 0; x < copyW; x++) {
-        nextPixels[y * nextW + x] = pixels[y * canvasW + x];
-      }
+    const nextPixels = new Map();
+    for (const [i, col] of pixels) {
+      const x = i % canvasW;
+      const y = Math.floor(i / canvasW);
+      if (x < nextW && y < nextH) nextPixels.set(y * nextW + x, col);
     }
     canvasW = nextW;
     canvasH = nextH;
@@ -1270,21 +1291,21 @@
     updateUndoButtons();
   });
   document.getElementById("clearBtn").addEventListener("click", () => {
-    if (!pixels.some((p) => p)) return;
+    if (pixels.size === 0) return;
     if (!confirm("全部消しますか？")) return;
     pushUndo();
-    pixels = new Array(canvasW * canvasH).fill(null);
+    pixels = new Map();
     render();
     saveLocal();
   });
   function transformPixels(fn, nextW, nextH) {
     pushUndo();
-    const next = new Array(nextW * nextH).fill(null);
-    for (let y = 0; y < canvasH; y++) {
-      for (let x = 0; x < canvasW; x++) {
-        const t = fn(x, y);
-        next[t[1] * nextW + t[0]] = pixels[y * canvasW + x];
-      }
+    const next = new Map();
+    for (const [i, col] of pixels) {
+      const x = i % canvasW;
+      const y = Math.floor(i / canvasW);
+      const t = fn(x, y);
+      next.set(t[1] * nextW + t[0], col);
     }
     canvasW = nextW;
     canvasH = nextH;
@@ -1326,15 +1347,13 @@
     out.width = outW;
     out.height = outH;
     const octx = out.getContext("2d");
-    const cell = outW / canvasW;
-    for (let y = 0; y < canvasH; y++) {
-      for (let x = 0; x < canvasW; x++) {
-        const p = pixels[y * canvasW + x];
-        if (p) {
-          octx.fillStyle = p;
-          octx.fillRect(x * cell, y * cell, cell, cell);
-        }
-      }
+    const cellW = outW / canvasW;
+    const cellH = outH / canvasH;
+    for (const [i, col] of pixels) {
+      const x = i % canvasW;
+      const y = Math.floor(i / canvasW);
+      octx.fillStyle = col;
+      octx.fillRect(x * cellW, y * cellH, Math.max(cellW, 1), Math.max(cellH, 1));
     }
     const a = document.createElement("a");
     a.href = out.toDataURL("image/png");
@@ -1355,21 +1374,34 @@
     const img = new Image();
     img.onload = () => {
       pushUndo();
+      const sw = Math.min(canvasW, 1024);
+      const sh = Math.min(canvasH, 1024);
       const tmp = document.createElement("canvas");
-      tmp.width = canvasW;
-      tmp.height = canvasH;
+      tmp.width = sw;
+      tmp.height = sh;
       const tctx = tmp.getContext("2d");
       tctx.imageSmoothingEnabled = false;
-      tctx.drawImage(img, 0, 0, canvasW, canvasH);
-      const data = tctx.getImageData(0, 0, canvasW, canvasH).data;
-      for (let i = 0; i < canvasW * canvasH; i++) {
-        const a = data[i * 4 + 3];
-        if (a < 128) {
-          pixels[i] = null;
-        } else {
-          const hex = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]]
+      tctx.drawImage(img, 0, 0, sw, sh);
+      const data = tctx.getImageData(0, 0, sw, sh).data;
+      pixels = new Map();
+      for (let sy = 0; sy < sh; sy++) {
+        for (let sx = 0; sx < sw; sx++) {
+          const si = sy * sw + sx;
+          if (data[si * 4 + 3] < 128) continue;
+          const hex = [data[si * 4], data[si * 4 + 1], data[si * 4 + 2]]
             .map((v) => v.toString(16).padStart(2, "0")).join("");
-          pixels[i] = "#" + hex;
+          // 通常サイズは1:1、巨大キャンバスは拡大配置
+          const x0 = Math.floor(sx * canvasW / sw);
+          const x1 = Math.max(x0 + 1, Math.floor((sx + 1) * canvasW / sw));
+          const y0 = Math.floor(sy * canvasH / sh);
+          const y1 = Math.max(y0 + 1, Math.floor((sy + 1) * canvasH / sh));
+          if ((x1 - x0) * (y1 - y0) > 4096) {
+            pixels.set(y0 * canvasW + x0, "#" + hex);
+          } else {
+            for (let y = y0; y < y1; y++) {
+              for (let x = x0; x < x1; x++) pixels.set(y * canvasW + x, "#" + hex);
+            }
+          }
         }
       }
       URL.revokeObjectURL(img.src);

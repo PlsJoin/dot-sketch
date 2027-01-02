@@ -805,6 +805,7 @@
   let saveTimer = null;
   function saveLocalNow() {
     const work = works.find((w) => w.id === currentId);
+    if (!work) return;
     if (work) {
       work.size = canvasW;
       work.width = canvasW;

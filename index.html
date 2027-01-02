@@ -500,6 +500,25 @@
     flex: 1; min-width: 0; background: #3c3c3c; color: #ffffff;
     border: 1px solid #4a4a4a; padding: 10px; font-size: 16px; border-radius: 2px;
   }
+  #sizePresets { display: flex; gap: 2px; align-items: stretch; }
+  #sizePresets button { padding: 8px 6px; font-size: 12px; }
+  #sizePresets button.active { background: #0e639c; color: #ffffff; border-color: #0e639c; }
+  @media (max-width: 720px) {
+    #topTools button { padding: 8px 5px; }
+    #sizePresets button { padding: 8px 4px; font-size: 11px; }
+  }
+  .size-presets { justify-content: space-between; }
+  .size-presets button {
+    flex: 0 0 auto; width: 52px; height: 52px; padding: 0;
+    border-radius: 999px; font-size: 13px;
+  }
+  .size-presets { justify-content: flex-start; gap: 6px; }
+  .size-presets button {
+    width: auto; height: auto; padding: 6px 14px;
+    border-radius: 999px; font-size: 13px;
+    background: #3c3c3c; border: 1px solid #4a4a4a; color: #cccccc;
+  }
+  .size-presets button.active { background: #0e639c; border-color: #0e639c; color: #ffffff; }
 </style>
 </head>
 <body>
@@ -586,10 +605,10 @@
       <button data-size="64">64×64</button>
       <button data-size="128">128×128</button>
     </div>
+    <input id="sizeInput" type="number" min="4" max="128" inputmode="numeric">
     <div class="rename-row">
-      <input id="sizeInput" type="number" min="4" max="128" inputmode="numeric">
-      <button id="sizeApply" class="save">変更</button>
       <button id="sizeCancel">キャンセル</button>
+      <button id="sizeApply" class="save">保存</button>
     </div>
   </div>
 </div>
@@ -1009,7 +1028,12 @@
   }
   document.getElementById("sizeBtn").addEventListener("click", askSize);
   document.querySelectorAll(".size-presets button").forEach((b) => {
-    b.addEventListener("click", () => applySize(Number(b.dataset.size)));
+    b.addEventListener("click", () => {
+      document.getElementById("sizeInput").value = b.dataset.size;
+      document.querySelectorAll(".size-presets button").forEach((x) => {
+        x.classList.toggle("active", x === b);
+      });
+    });
   });
   document.getElementById("sizeApply").addEventListener("click", () => {
     applySize(Math.floor(Number(document.getElementById("sizeInput").value)));

@@ -519,6 +519,25 @@
     background: #3c3c3c; border: 1px solid #4a4a4a; color: #cccccc;
   }
   .size-presets button.active { background: #0e639c; border-color: #0e639c; color: #ffffff; }
+  .size-inputs { display: flex; align-items: center; gap: 8px; }
+  .size-inputs input {
+    flex: 1; min-width: 0; background: #3c3c3c; color: #ffffff;
+    border: 1px solid #4a4a4a; padding: 10px; font-size: 16px; border-radius: 2px;
+    text-align: center;
+  }
+  .size-inputs span { color: #9d9d9d; font-size: 16px; }
+  #board {
+    aspect-ratio: var(--bw, 1) / var(--bh, 1);
+    width: min(100%, 560px, calc(70dvh * var(--bw, 1) / var(--bh, 1)));
+    height: auto;
+    max-height: 70dvh;
+  }
+  @media (max-width: 720px) {
+    #board {
+      width: min(100%, calc((100dvh - 330px) * var(--bw, 1) / var(--bh, 1)));
+      max-height: calc(100dvh - 330px);
+    }
+  }
 </style>
 </head>
 <body>
@@ -605,7 +624,11 @@
       <button data-size="64">64×64</button>
       <button data-size="128">128×128</button>
     </div>
-    <input id="sizeInput" type="number" min="4" max="128" inputmode="numeric">
+    <div class="size-inputs">
+      <input id="sizeInputW" type="number" min="1" max="512" inputmode="numeric" aria-label="横">
+      <span>×</span>
+      <input id="sizeInputH" type="number" min="1" max="512" inputmode="numeric" aria-label="縦">
+    </div>
     <div class="rename-row">
       <button id="sizeCancel">キャンセル</button>
       <button id="sizeApply" class="save">保存</button>
@@ -628,8 +651,14 @@
     "#dc2626", "#ea580c", "#f59e0b", "#facc15", "#84cc16", "#16a34a", "#0d9488", "#06b6d4",
     "#2563eb", "#1e3a8a", "#7c3aed", "#c026d3", "#db2777", "#fda4af", "#fde68a", "#bbf7d0"
   ];
-  let size = 16;
-  let pixels = new Array(size * size).fill(null);
+  let canvasW = 16;
+  let canvasH = 16;
+  let pixels = new Array(canvasW * canvasH).fill(null);
+  function workDims(work) {
+    const w = Number.isInteger(work.width) ? work.width : work.size;
+    const h = Number.isInteger(work.height) ? work.height : work.size;
+    return { w: w, h: h };
+  }
   let tool = "pen1";
   let color = "#18181b";
   let activePen = "pen1";
@@ -659,7 +688,7 @@
   const pctx = preview.getContext("2d");
 
   function snapshot() {
-    return { size: size, pixels: pixels.slice() };
+    return { width: canvasW, height: canvasH, pixels: pixels.slice() };
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -668,7 +697,8 @@
     updateUndoButtons();
   }
   function restore(snap) {
-    size = snap.size;
+    canvasW = snap.width;
+    canvasH = snap.height;
     pixels = snap.pixels.slice();
     syncSizeButtons();
     render();
@@ -678,13 +708,23 @@
     document.getElementById("undoBtn").disabled = undoStack.length === 0;
     document.getElementById("redoBtn").disabled = redoStack.length === 0;
   }
+  function syncBoardSize() {
+    const scale = Math.max(1, Math.floor(1024 / Math.max(canvasW, canvasH)));
+    const bw = canvasW * scale;
+    const bh = canvasH * scale;
+    if (board.width !== bw) board.width = bw;
+    if (board.height !== bh) board.height = bh;
+    board.style.setProperty("--bw", canvasW);
+    board.style.setProperty("--bh", canvasH);
+  }
   function render() {
-    const cell = board.width / size;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
+    syncBoardSize();
+    const cell = board.width / canvasW;
+    for (let y = 0; y < canvasH; y++) {
+      for (let x = 0; x < canvasW; x++) {
         ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2a2a" : "#222222";
         ctx.fillRect(x * cell, y * cell, cell, cell);
-        const p = pixels[y * size + x];
+        const p = pixels[y * canvasW + x];
         if (p) {
           ctx.fillStyle = p;
           ctx.fillRect(x * cell, y * cell, cell, cell);
@@ -694,11 +734,13 @@
     if (gridOn) {
       ctx.strokeStyle = "rgba(255,255,255,0.07)";
       ctx.lineWidth = 1;
-      for (let i = 1; i < size; i++) {
+      for (let i = 1; i < canvasW; i++) {
         ctx.beginPath();
         ctx.moveTo(i * cell, 0);
         ctx.lineTo(i * cell, board.height);
         ctx.stroke();
+      }
+      for (let i = 1; i < canvasH; i++) {
         ctx.beginPath();
         ctx.moveTo(0, i * cell);
         ctx.lineTo(board.width, i * cell);
@@ -706,13 +748,15 @@
       }
     }
     pctx.clearRect(0, 0, 128, 128);
-    const pcell = 128 / size;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const p = pixels[y * size + x];
+    const pcell = Math.min(128 / canvasW, 128 / canvasH);
+    const pox = (128 - pcell * canvasW) / 2;
+    const poy = (128 - pcell * canvasH) / 2;
+    for (let y = 0; y < canvasH; y++) {
+      for (let x = 0; x < canvasW; x++) {
+        const p = pixels[y * canvasW + x];
         if (p) {
           pctx.fillStyle = p;
-          pctx.fillRect(x * pcell, y * pcell, pcell, pcell);
+          pctx.fillRect(pox + x * pcell, poy + y * pcell, pcell, pcell);
         }
       }
     }
@@ -726,7 +770,9 @@
   function saveLocal() {
     const work = works.find((w) => w.id === currentId);
     if (work) {
-      work.size = size;
+      work.size = canvasW;
+      work.width = canvasW;
+      work.height = canvasH;
       work.pixels = pixels.slice();
       work.updatedAt = Date.now();
     }
@@ -747,9 +793,9 @@
     if (works.length === 0) {
       try {
         const old = JSON.parse(localStorage.getItem("dot-app") || "null");
-        if (old && Number.isInteger(old.size) && old.size >= 4 && old.size <= 128 && Array.isArray(old.pixels)
+        if (old && Number.isInteger(old.size) && old.size >= 1 && old.size <= 512 && Array.isArray(old.pixels)
             && old.pixels.length === old.size * old.size && old.pixels.some((px) => px)) {
-          works = [{ id: "w" + Date.now(), name: "無題1", size: old.size, pixels: old.pixels, updatedAt: Date.now() }];
+          works = [{ id: "w" + Date.now(), name: "無題1", size: old.size, width: old.size, height: old.size, pixels: old.pixels, updatedAt: Date.now() }];
           if (typeof old.color === "string") color = old.color;
           saveWorks();
         }
@@ -775,11 +821,14 @@
       thumb.width = 128;
       thumb.height = 128;
       const tctx = thumb.getContext("2d");
-      const cell = 128 / work.size;
+      const dims = workDims(work);
+      const cell = Math.min(128 / dims.w, 128 / dims.h);
+      const ox = (128 - cell * dims.w) / 2;
+      const oy = (128 - cell * dims.h) / 2;
       work.pixels.forEach((px, i) => {
         if (!px) return;
         tctx.fillStyle = px;
-        tctx.fillRect((i % work.size) * cell, Math.floor(i / work.size) * cell, cell, cell);
+        tctx.fillRect(ox + (i % dims.w) * cell, oy + Math.floor(i / dims.w) * cell, cell, cell);
       });
       const name = document.createElement("div");
       name.className = "work-name";
@@ -787,7 +836,7 @@
       const meta = document.createElement("div");
       meta.className = "work-meta";
       const d = new Date(work.updatedAt || Date.now());
-      meta.textContent = work.size + "×" + work.size + "・" +
+      meta.textContent = dims.w + "×" + dims.h + "・" +
         (d.getMonth() + 1) + "/" + d.getDate() + " " +
         String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
       const ren = document.createElement("button");
@@ -820,8 +869,14 @@
     const work = works.find((w) => w.id === id);
     if (!work) return;
     currentId = id;
-    size = work.size;
+    const dims = workDims(work);
+    canvasW = dims.w;
+    canvasH = dims.h;
     pixels = work.pixels.slice();
+    if (pixels.length !== canvasW * canvasH) {
+      pixels = pixels.slice(0, canvasW * canvasH);
+      while (pixels.length < canvasW * canvasH) pixels.push(null);
+    }
     undoStack = [];
     redoStack = [];
     document.getElementById("homeView").hidden = true;
@@ -852,6 +907,8 @@
       id: "w" + Date.now(),
       name: "無題" + (works.length + 1),
       size: 16,
+      width: 16,
+      height: 16,
       pixels: new Array(16 * 16).fill(null),
       updatedAt: Date.now()
     };
@@ -903,16 +960,16 @@
   document.getElementById("titleText").addEventListener("click", renameWork);
   function cellFromEvent(e) {
     const rect = board.getBoundingClientRect();
-    const x = Math.floor((e.clientX - rect.left) / rect.width * size);
-    const y = Math.floor((e.clientY - rect.top) / rect.height * size);
-    if (x < 0 || y < 0 || x >= size || y >= size) return null;
+    const x = Math.floor((e.clientX - rect.left) / rect.width * canvasW);
+    const y = Math.floor((e.clientY - rect.top) / rect.height * canvasH);
+    if (x < 0 || y < 0 || x >= canvasW || y >= canvasH) return null;
     return { x: x, y: y };
   }
   function drawCell(x, y) {
-    const cell = board.width / size;
+    const cell = board.width / canvasW;
     ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2a2a" : "#222222";
     ctx.fillRect(x * cell, y * cell, cell, cell);
-    const p = pixels[y * size + x];
+    const p = pixels[y * canvasW + x];
     if (p) {
       ctx.fillStyle = p;
       ctx.fillRect(x * cell, y * cell, cell, cell);
@@ -925,14 +982,14 @@
   }
   function paintCell(x, y) {
     const value = tool === "eraser" ? null : color;
-    if (pixels[y * size + x] !== value) {
-      pixels[y * size + x] = value;
+    if (pixels[y * canvasW + x] !== value) {
+      pixels[y * canvasW + x] = value;
       drawCell(x, y);
     }
     if (mirrorOn) {
-      const mx = size - 1 - x;
-      if (pixels[y * size + mx] !== value) {
-        pixels[y * size + mx] = value;
+      const mx = canvasW - 1 - x;
+      if (pixels[y * canvasW + mx] !== value) {
+        pixels[y * canvasW + mx] = value;
         drawCell(mx, y);
       }
     }
@@ -946,26 +1003,26 @@
     }
   }
   function floodFill(startX, startY) {
-    const target = pixels[startY * size + startX];
+    const target = pixels[startY * canvasW + startX];
     if (target === color) return;
     const stack = [[startX, startY]];
     while (stack.length) {
       const [x, y] = stack.pop();
-      if (x < 0 || y < 0 || x >= size || y >= size) continue;
-      if (pixels[y * size + x] !== target) continue;
-      pixels[y * size + x] = color;
+      if (x < 0 || y < 0 || x >= canvasW || y >= canvasH) continue;
+      if (pixels[y * canvasW + x] !== target) continue;
+      pixels[y * canvasW + x] = color;
       stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
     }
     if (mirrorOn) {
-      const mx = size - 1 - startX;
-      const mTarget = pixels[startY * size + mx];
+      const mx = canvasW - 1 - startX;
+      const mTarget = pixels[startY * canvasW + mx];
       if (mTarget !== color) {
         const mStack = [[mx, startY]];
         while (mStack.length) {
           const [x, y] = mStack.pop();
-          if (x < 0 || y < 0 || x >= size || y >= size) continue;
-          if (pixels[y * size + x] !== mTarget) continue;
-          pixels[y * size + x] = color;
+          if (x < 0 || y < 0 || x >= canvasW || y >= canvasH) continue;
+          if (pixels[y * canvasW + x] !== mTarget) continue;
+          pixels[y * canvasW + x] = color;
           mStack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
         }
       }
@@ -976,7 +1033,7 @@
     if (!cell) return;
     board.setPointerCapture(e.pointerId);
     if (tool === "picker") {
-      const p = pixels[cell.y * size + cell.x];
+      const p = pixels[cell.y * canvasW + cell.x];
       if (p) setColor(p);
       setTool("pen");
       return;
@@ -1024,27 +1081,33 @@
     b.addEventListener("click", () => setTool(b.dataset.tool));
   });
   function syncSizeButtons() {
-    document.getElementById("sizeBtn").textContent = size + "×" + size;
+    document.getElementById("sizeBtn").textContent = canvasW + "×" + canvasH;
+    syncBoardSize();
   }
   function askSize() {
-    document.getElementById("sizeInput").value = size;
+    document.getElementById("sizeInputW").value = canvasW;
+    document.getElementById("sizeInputH").value = canvasH;
     document.querySelectorAll(".size-presets button").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.size) === size);
+      b.classList.toggle("active", Number(b.dataset.size) === canvasW && Number(b.dataset.size) === canvasH);
     });
     document.getElementById("sizeDialog").hidden = false;
   }
-  function applySize(next) {
+  function applySize(nextW, nextH) {
+    if (!Number.isFinite(nextW) || !Number.isFinite(nextH) ||
+        nextW < 1 || nextW > 512 || nextH < 1 || nextH > 512) return;
     document.getElementById("sizeDialog").hidden = true;
-    if (!Number.isFinite(next) || next < 4 || next > 128 || next === size) return;
+    if (nextW === canvasW && nextH === canvasH) return;
     pushUndo();
-    const nextPixels = new Array(next * next).fill(null);
-    const copy = Math.min(size, next);
-    for (let y = 0; y < copy; y++) {
-      for (let x = 0; x < copy; x++) {
-        nextPixels[y * next + x] = pixels[y * size + x];
+    const nextPixels = new Array(nextW * nextH).fill(null);
+    const copyW = Math.min(canvasW, nextW);
+    const copyH = Math.min(canvasH, nextH);
+    for (let y = 0; y < copyH; y++) {
+      for (let x = 0; x < copyW; x++) {
+        nextPixels[y * nextW + x] = pixels[y * canvasW + x];
       }
     }
-    size = next;
+    canvasW = nextW;
+    canvasH = nextH;
     pixels = nextPixels;
     syncSizeButtons();
     render();
@@ -1053,14 +1116,18 @@
   document.getElementById("sizeBtn").addEventListener("click", askSize);
   document.querySelectorAll(".size-presets button").forEach((b) => {
     b.addEventListener("click", () => {
-      document.getElementById("sizeInput").value = b.dataset.size;
+      document.getElementById("sizeInputW").value = b.dataset.size;
+      document.getElementById("sizeInputH").value = b.dataset.size;
       document.querySelectorAll(".size-presets button").forEach((x) => {
         x.classList.toggle("active", x === b);
       });
     });
   });
   document.getElementById("sizeApply").addEventListener("click", () => {
-    applySize(Math.floor(Number(document.getElementById("sizeInput").value)));
+    applySize(
+      Math.floor(Number(document.getElementById("sizeInputW").value)),
+      Math.floor(Number(document.getElementById("sizeInputH").value))
+    );
   });
   document.getElementById("sizeCancel").addEventListener("click", () => {
     document.getElementById("sizeDialog").hidden = true;
@@ -1191,34 +1258,37 @@
     if (!pixels.some((p) => p)) return;
     if (!confirm("全部消しますか？")) return;
     pushUndo();
-    pixels = new Array(size * size).fill(null);
+    pixels = new Array(canvasW * canvasH).fill(null);
     render();
     saveLocal();
   });
-  function transformPixels(fn) {
+  function transformPixels(fn, nextW, nextH) {
     pushUndo();
-    const next = new Array(size * size).fill(null);
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
+    const next = new Array(nextW * nextH).fill(null);
+    for (let y = 0; y < canvasH; y++) {
+      for (let x = 0; x < canvasW; x++) {
         const t = fn(x, y);
-        next[t[1] * size + t[0]] = pixels[y * size + x];
+        next[t[1] * nextW + t[0]] = pixels[y * canvasW + x];
       }
     }
+    canvasW = nextW;
+    canvasH = nextH;
     pixels = next;
+    syncSizeButtons();
     render();
     saveLocal();
   }
   document.getElementById("rotateRightBtn").addEventListener("click", () => {
-    transformPixels((x, y) => [size - 1 - y, x]);
+    transformPixels((x, y) => [canvasH - 1 - y, x], canvasH, canvasW);
   });
   document.getElementById("rotateLeftBtn").addEventListener("click", () => {
-    transformPixels((x, y) => [y, size - 1 - x]);
+    transformPixels((x, y) => [y, canvasW - 1 - x], canvasH, canvasW);
   });
   document.getElementById("flipHBtn").addEventListener("click", () => {
-    transformPixels((x, y) => [size - 1 - x, y]);
+    transformPixels((x, y) => [canvasW - 1 - x, y], canvasW, canvasH);
   });
   document.getElementById("flipVBtn").addEventListener("click", () => {
-    transformPixels((x, y) => [x, size - 1 - y]);
+    transformPixels((x, y) => [x, canvasH - 1 - y], canvasW, canvasH);
   });
   document.getElementById("gridBtn").addEventListener("click", (e) => {
     gridOn = !gridOn;
@@ -1229,15 +1299,22 @@
     mirrorOn = !mirrorOn;
     e.currentTarget.classList.toggle("active", mirrorOn);
   });
-  function exportPng(outSize, filename) {
+  function exportPng(scaleTo, filename) {
+    let outW = canvasW;
+    let outH = canvasH;
+    if (scaleTo) {
+      const k = scaleTo / Math.max(canvasW, canvasH);
+      outW = Math.max(1, Math.round(canvasW * k));
+      outH = Math.max(1, Math.round(canvasH * k));
+    }
     const out = document.createElement("canvas");
-    out.width = outSize;
-    out.height = outSize;
+    out.width = outW;
+    out.height = outH;
     const octx = out.getContext("2d");
-    const cell = outSize / size;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const p = pixels[y * size + x];
+    const cell = outW / canvasW;
+    for (let y = 0; y < canvasH; y++) {
+      for (let x = 0; x < canvasW; x++) {
+        const p = pixels[y * canvasW + x];
         if (p) {
           octx.fillStyle = p;
           octx.fillRect(x * cell, y * cell, cell, cell);
@@ -1250,7 +1327,7 @@
     a.click();
   }
   document.getElementById("saveBtn").addEventListener("click", () => {
-    exportPng(size, "dot-" + size + ".png");
+    exportPng(0, "dot-" + canvasW + "x" + canvasH + ".png");
   });
   document.getElementById("saveBigBtn").addEventListener("click", () => {
     exportPng(512, "dot-512.png");
@@ -1264,13 +1341,13 @@
     img.onload = () => {
       pushUndo();
       const tmp = document.createElement("canvas");
-      tmp.width = size;
-      tmp.height = size;
+      tmp.width = canvasW;
+      tmp.height = canvasH;
       const tctx = tmp.getContext("2d");
       tctx.imageSmoothingEnabled = false;
-      tctx.drawImage(img, 0, 0, size, size);
-      const data = tctx.getImageData(0, 0, size, size).data;
-      for (let i = 0; i < size * size; i++) {
+      tctx.drawImage(img, 0, 0, canvasW, canvasH);
+      const data = tctx.getImageData(0, 0, canvasW, canvasH).data;
+      for (let i = 0; i < canvasW * canvasH; i++) {
         const a = data[i * 4 + 3];
         if (a < 128) {
           pixels[i] = null;

@@ -908,10 +908,34 @@
     if (x < 0 || y < 0 || x >= size || y >= size) return null;
     return { x: x, y: y };
   }
+  function drawCell(x, y) {
+    const cell = board.width / size;
+    ctx.fillStyle = (x + y) % 2 === 0 ? "#2a2a2a" : "#222222";
+    ctx.fillRect(x * cell, y * cell, cell, cell);
+    const p = pixels[y * size + x];
+    if (p) {
+      ctx.fillStyle = p;
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+    if (gridOn) {
+      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
+    }
+  }
   function paintCell(x, y) {
     const value = tool === "eraser" ? null : color;
-    pixels[y * size + x] = value;
-    if (mirrorOn) pixels[y * size + (size - 1 - x)] = value;
+    if (pixels[y * size + x] !== value) {
+      pixels[y * size + x] = value;
+      drawCell(x, y);
+    }
+    if (mirrorOn) {
+      const mx = size - 1 - x;
+      if (pixels[y * size + mx] !== value) {
+        pixels[y * size + mx] = value;
+        drawCell(mx, y);
+      }
+    }
   }
   function paintLine(from, to) {
     const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), 1);
@@ -963,10 +987,10 @@
     if (tool === "fill") {
       floodFill(cell.x, cell.y);
       drawing = false;
+      render();
     } else {
       paintCell(cell.x, cell.y);
     }
-    render();
     saveLocal();
   });
   board.addEventListener("pointermove", (e) => {
@@ -975,12 +999,12 @@
     if (!cell) return;
     paintLine(lastCell, cell);
     lastCell = cell;
-    render();
   });
   function endDraw() {
     if (!drawing) return;
     drawing = false;
     lastCell = null;
+    render();
     saveLocal();
   }
   board.addEventListener("pointerup", endDraw);

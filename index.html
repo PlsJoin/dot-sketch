@@ -625,9 +625,9 @@
       <button data-size="128">128×128</button>
     </div>
     <div class="size-inputs">
-      <input id="sizeInputW" type="number" min="1" max="9999" inputmode="numeric" aria-label="横">
+      <input id="sizeInputW" type="number" min="1" max="9999" inputmode="numeric" maxlength="4" aria-label="横">
       <span>×</span>
-      <input id="sizeInputH" type="number" min="1" max="9999" inputmode="numeric" aria-label="縦">
+      <input id="sizeInputH" type="number" min="1" max="9999" inputmode="numeric" maxlength="4" aria-label="縦">
     </div>
     <div class="rename-row">
       <button id="sizeCancel">キャンセル</button>
@@ -718,6 +718,20 @@
     board.style.setProperty("--bh", canvasH);
   }
   function render() {
+    if (canvasW * canvasH > 262144) {
+      ctx.fillStyle = "#252525";
+      ctx.fillRect(0, 0, board.width, board.height);
+      const cell = board.width / canvasW;
+      const cellH = board.height / canvasH;
+      for (let i = 0; i < pixels.length; i++) {
+        const p = pixels[i];
+        if (!p) continue;
+        ctx.fillStyle = p;
+        ctx.fillRect((i % canvasW) * cell, Math.floor(i / canvasW) * cellH, Math.max(cell, 1), Math.max(cellH, 1));
+      }
+      pctx.clearRect(0, 0, 128, 128);
+      return;
+    }
     syncBoardSize();
     const cell = board.width / canvasW;
     for (let y = 0; y < canvasH; y++) {
